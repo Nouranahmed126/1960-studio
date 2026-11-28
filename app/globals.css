@@ -3380,3 +3380,10 @@ body .studio-museum .museum-polaroid:nth-child(4n){
 .supervisor-v2 .submission-radar .radar-item.radar-status-unseen{box-shadow:inset -3px 0 0 #d9485f,0 4px 12px #d9485f0b!important}
 .supervisor-v2 .submission-radar .radar-item.radar-status-pending{box-shadow:inset -3px 0 0 #d2a84b,0 4px 12px #d2a84b0b!important}
 .supervisor-v2 .submission-radar .radar-item.radar-status-reviewed{box-shadow:inset -3px 0 0 #3d9b70,0 4px 12px #3d9b700b!important}
+
+.radar-detail-inbox .studio-review-meta b{color:#493456!important;font-size:14px!important;line-height:1.6}
+.radar-detail-inbox .studio-review-meta span{color:#76558c!important;font-size:11px!important;line-height:1.7}
+.radar-detail-inbox .studio-review-stars button{background:#f0e9f5!important;color:#a99bb2!important;border:1px solid #d9cde1!important;border-radius:9px!important}
+.radar-detail-inbox .studio-review-stars button.selected{background:#e8d8b2!important;color:#76558c!important;border-color:#d2b16c!important}
+.radar-detail-inbox .gold-stamp-options button{background:#f0e9f5!important;color:#60466e!important;border-color:#d2b16c!important}
+.radar-detail-inbox .gold-stamp-options button.chosen{background:#e8d8b2!important;color:#493456!important;border-color:#d2b16c!important}
