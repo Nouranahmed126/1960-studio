@@ -463,14 +463,14 @@ export default function SubmissionRadar({
                     ) : getPreviewKind(selected) === "audio" ? (
                       <audio controls src={previewUrl} />
                     ) : getPreviewKind(selected) === "pdf" ? (
-                      <div className="radar-pdf-card" dir="rtl">
+                      <a className="radar-pdf-card" href={previewUrl} target="_blank" rel="noopener noreferrer" dir="rtl">
                         <span className="radar-pdf-icon" aria-hidden="true">PDF</span>
-                        <div className="radar-pdf-copy">
+                        <span className="radar-pdf-copy">
                           <strong>{selected.title}</strong>
-                          <span>ملف PDF · اضغطي لفتح الملف كاملًا</span>
-                        </div>
-                        <a className="radar-pdf-open" href={previewUrl} target="_blank" rel="noopener noreferrer">فتح ملف PDF ↗</a>
-                      </div>
+                          <small>ملف PDF · اضغطي لفتح الملف كاملًا</small>
+                        </span>
+                        <span className="radar-pdf-open">فتح ملف PDF ↗</span>
+                      </a>
                     ) : getPreviewKind(selected) === "text" ? (
                       <iframe src={previewUrl} title={"معاينة " + selected.title} />
                     ) : (
