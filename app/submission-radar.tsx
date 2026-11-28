@@ -27,18 +27,24 @@ type StampChoice = "approved" | "revise" | "reviewing";
 type PreviewKind = "text" | "image" | "video" | "audio" | "pdf" | "other";
 
 const teamNames: Record<number, string> = {
-  1: "التصميم والصوت",
-  2: "الإنتاج والممثلين",
+  1: "التصميم الفني وتسجيل الصوت",
+  2: "الإنتاج وتجهيز الممثلين",
   3: "التصوير والإخراج",
   4: "المونتاج",
-  5: "الكتابة والسيناريو",
+  5: "الفكرة والسيناريو",
 };
+
+function isFinalReview(review?: { stars?: number | null; stamp_status?: string | null }) {
+  const status = review?.stamp_status;
+  return Number(review?.stars || 0) > 0 || status === "approved" || status === "revise" || status === "weak";
+}
 
 function getPreviewKind(item: Item): PreviewKind {
   if (item.kind === "work") return "text";
   const mime = (item.mime || "").toLowerCase();
   const name = item.title.toLowerCase();
   if (mime.startsWith("image/") || /\.(png|jpe?g|gif|webp|heic|svg)$/i.test(name)) return "image";
+  if (mime.startsWith("text/")) return "text";
   if (mime.startsWith("video/") || /\.(mp4|mov|m4v|webm|avi)$/i.test(name)) return "video";
   if (mime.startsWith("audio/") || /\.(mp3|m4a|wav|ogg|aac)$/i.test(name)) return "audio";
   if (mime === "application/pdf" || /\.pdf$/i.test(name)) return "pdf";
@@ -102,9 +108,9 @@ export default function SubmissionRadar({
         .select("source_type,source_id")
         .eq("supervisor_id", user.id),
       db.from("attachment_reviews")
-        .select("attachment_id,stars,stamp_status,reviewed_by"),
+        .select("attachment_id,stars,stamp_status,reviewed_by,opened_at"),
       db.from("written_submission_reviews")
-        .select("source_type,source_id,stars,stamp_status,reviewed_by"),
+        .select("source_type,source_id,stars,stamp_status,reviewed_by,opened_at"),
       db.from("submission_feedback_notes")
         .select("source_type,source_id,note"),
       db.from("profiles").select("id,full_name"),
@@ -136,8 +142,8 @@ export default function SubmissionRadar({
           path: x.storage_path,
           mime: x.file_type,
           url: x.external_url,
-          seen: seen.has(key),
-          reviewed: Boolean(review?.stamp_status || review?.reviewed_by || Number(review?.stars) > 0),
+          seen: seen.has(key) || Boolean(review?.opened_at || review?.reviewed_by || isFinalReview(review)),
+          reviewed: isFinalReview(review),
           stars: Number(review?.stars || 0),
           stampStatus: review?.stamp_status || null,
           note: noteMap.get(key) || "",
@@ -155,8 +161,8 @@ export default function SubmissionRadar({
           title: x.title || "تسليم مكتوب",
           created: x.created_at,
           body: x.body,
-          seen: seen.has(key),
-          reviewed: Boolean(review?.stamp_status || review?.reviewed_by || Number(review?.stars) > 0),
+          seen: seen.has(key) || Boolean(review?.opened_at || review?.reviewed_by || isFinalReview(review)),
+          reviewed: isFinalReview(review),
           stars: Number(review?.stars || 0),
           stampStatus: review?.stamp_status || null,
           note: noteMap.get(key) || "",
@@ -185,7 +191,7 @@ export default function SubmissionRadar({
     };
   }, [load]);
 
-  const unseen = items.filter((item) => !item.seen).length;
+  const unseen = items.filter((item) => !item.seen && !item.reviewed).length;
   const pending = items.filter((item) => item.seen && !item.reviewed).length;
   const reviewedCount = items.filter((item) => item.reviewed).length;
 
@@ -331,10 +337,11 @@ export default function SubmissionRadar({
       return;
     }
 
+    const finalReview = reviewStars > 0 || stampChoice === "approved" || stampChoice === "revise";
     const updated: Item = {
       ...selected,
       seen: true,
-      reviewed: true,
+      reviewed: finalReview,
       stars: reviewStars,
       stampStatus: stampChoice,
       note: reviewNote.trim(),
@@ -342,7 +349,9 @@ export default function SubmissionRadar({
 
     setItems((current) => current.map((entry) => entry.key === selected.key ? updated : entry));
     setSelected(updated);
-    setSavedMessage("تم حفظ التقييم والتعليق بنجاح ✓");
+    setSavedMessage(finalReview
+      ? "تم حفظ التقييم والتعليق بنجاح ✓"
+      : "تم حفظ الملاحظة وحالة قيد المراجعة؛ ما زال التسليم بانتظار التقييم النهائي.");
   }
 
   function closeRadar() {
@@ -352,7 +361,7 @@ export default function SubmissionRadar({
     setSavedMessage("");
   }
 
-  if (!allowed || (hideWhenClear && items.length === 0)) return null;
+  if (!allowed || (hideWhenClear && unseen === 0 && pending === 0)) return null;
 
   const triggerText = unseen > 0
     ? "REC · لديكِ " + unseen + " تسليمات جديدة · " + pending + " بانتظار التقييم — عرض الكل"
@@ -396,12 +405,12 @@ export default function SubmissionRadar({
 
                 <div className="radar-list">
                   {filtered.length ? filtered.map((item) => {
-                    const statusClass = !item.seen ? "radar-status-unseen" : item.reviewed ? "radar-status-reviewed" : "radar-status-pending";
-                    const statusLabel = !item.seen
-                      ? "🔴 جديد · لم يُشاهد"
-                      : item.reviewed
-                        ? "🟢 تم التقييم"
-                        : "🟡 تمت المشاهدة · بانتظار التقييم";
+                    const statusClass = item.reviewed ? "radar-status-reviewed" : item.seen ? "radar-status-pending" : "radar-status-unseen";
+                    const statusLabel = item.reviewed
+                      ? "🟢 تم التقييم"
+                      : item.seen
+                        ? "🟡 تمت المشاهدة · بانتظار التقييم"
+                        : "🔴 جديد · لم يُشاهد"
 
                     return (
                       <article key={item.key} className={"radar-item " + statusClass}>
@@ -453,12 +462,10 @@ export default function SubmissionRadar({
                       <video controls playsInline src={previewUrl} />
                     ) : getPreviewKind(selected) === "audio" ? (
                       <audio controls src={previewUrl} />
-                    ) : getPreviewKind(selected) === "pdf" ? (
+                    ) : getPreviewKind(selected) === "pdf" || getPreviewKind(selected) === "text" ? (
                       <iframe src={previewUrl} title={"معاينة " + selected.title} />
                     ) : (
-                      <object data={previewUrl} type={selected.mime || undefined} aria-label={selected.title}>
-                        <a href={previewUrl} target="_blank" rel="noreferrer">فتح الملف في نافذة جديدة ↗</a>
-                      </object>
+                      <a href={previewUrl} target="_blank" rel="noreferrer">فتح أو تنزيل الملف في نافذة جديدة ↗</a>
                     )
                   ) : (
                     <span>تعذرت معاينة الملف. {error || "تحققي من رابط الملف."}</span>
