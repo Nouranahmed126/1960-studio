@@ -587,17 +587,15 @@
 }
 
 @media print {
-  :global(body) {
-    padding: 0 !important;
-    background: #fff !important;
+  :global(body) > *:not(:has(.section)) {
+    display: none !important;
   }
 
-  :global(body *) {
-    visibility: hidden !important;
+  :global(main.reference-hub) > :not(.section) {
+    display: none !important;
   }
 
-  .section,
-  .section * {
+  .section {
     visibility: visible !important;
   }
 
