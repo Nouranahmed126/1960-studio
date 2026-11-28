@@ -3387,3 +3387,42 @@ body .studio-museum .museum-polaroid:nth-child(4n){
 .radar-detail-inbox .studio-review-stars button.selected{background:#e8d8b2!important;color:#76558c!important;border-color:#d2b16c!important}
 .radar-detail-inbox .gold-stamp-options button{background:#f0e9f5!important;color:#60466e!important;border-color:#d2b16c!important}
 .radar-detail-inbox .gold-stamp-options button.chosen{background:#e8d8b2!important;color:#493456!important;border-color:#d2b16c!important}
+
+
+/* Compact, tap-anywhere PDF card for the supervisor review panel. */
+.radar-detail-preview.radar-pdf-preview{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-height:0!important;max-height:none!important;height:auto!important;
+  overflow:visible!important;padding:12px!important;background:#fff!important;
+}
+.radar-pdf-card{
+  display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;
+  box-sizing:border-box!important;padding:15px!important;border:1px solid #d2b16c!important;
+  border-radius:15px!important;background:linear-gradient(135deg,#fff,#f8f3fb)!important;
+  box-shadow:0 7px 20px #49345612!important;text-decoration:none!important;color:#493456!important;
+  text-align:right!important;cursor:pointer!important;transition:transform .16s ease,box-shadow .16s ease!important;
+}
+.radar-pdf-card:active{transform:scale(.985)!important;box-shadow:0 3px 10px #49345618!important}
+.radar-pdf-icon{
+  flex:0 0 54px!important;width:54px!important;height:62px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#8a659a,#5c3e70)!important;color:#fff!important;
+  font-size:15px!important;font-weight:950!important;letter-spacing:.5px!important;
+  box-shadow:0 4px 10px #49345622!important;
+}
+.radar-pdf-copy{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-direction:column!important;gap:5px!important}
+.radar-pdf-copy strong{display:block!important;color:#493456!important;font-size:13px!important;font-weight:900!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+.radar-pdf-copy small{display:block!important;color:#80668e!important;font-size:10px!important;font-weight:650!important;line-height:1.5!important}
+.radar-pdf-open{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  padding:10px 12px!important;border:1px solid #d2b16c!important;border-radius:10px!important;
+  background:linear-gradient(110deg,#e8d8b2,#d2b16c)!important;color:#493456!important;
+  font-size:11px!important;font-weight:900!important;white-space:nowrap!important;
+}
+@media(max-width:600px){
+  .radar-detail-preview.radar-pdf-preview{padding:8px!important}
+  .radar-pdf-card{gap:10px!important;padding:12px!important;flex-wrap:wrap!important}
+  .radar-pdf-icon{flex-basis:48px!important;width:48px!important;height:56px!important;font-size:13px!important}
+  .radar-pdf-copy{flex:1 1 calc(100% - 62px)!important}
+  .radar-pdf-open{flex:1 1 100%!important;width:100%!important;box-sizing:border-box!important;min-height:40px!important}
+}
