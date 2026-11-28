@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './reference-hub.css';
 import './behind-the-scenes-card.css';
 import Ribbons from './reference-ribbons';
+import ScreenplaySection from './screenplay-section';
 
 const destinations = [
  {href:'/timeline', label:'Timeline', desc:'Studio updates and crew activity', icon:'timeline'},
@@ -55,10 +56,11 @@ export default function Home(){
     </span>
     <span className="reference-bts-orbit-star" aria-hidden="true">✦</span>
     <span className="reference-bts-shimmer-badge" aria-hidden="true">✧</span>
-    <span className="reference-bts-sweep" aria-hidden="true" />
-    <span className="reference-bts-glints" aria-hidden="true" />
+    <span className="reference-bts-sweep" />
+    <span className="reference-bts-glints" />
     <span className="reference-bts-flare" aria-hidden="true">✧</span>
    </Link>
   </section>
+  <ScreenplaySection/>
  </main>;
 }
