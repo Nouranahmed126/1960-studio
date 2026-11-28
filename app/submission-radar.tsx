@@ -450,7 +450,7 @@ export default function SubmissionRadar({
                   <span>{selected.student} · {teamNames[selected.team] || "الفريق"} · {formatDate(selected.created)}</span>
                 </div>
 
-                <div className="studio-review-preview radar-detail-preview">
+                <div className={"studio-review-preview radar-detail-preview" + (selected.kind === "file" && getPreviewKind(selected) === "pdf" ? " radar-pdf-preview" : "")}>
                   {selected.kind === "work" ? (
                     <div className="radar-work-content">{selected.body || "لا يوجد نص مرفق."}</div>
                   ) : previewLoading ? (
@@ -462,7 +462,16 @@ export default function SubmissionRadar({
                       <video controls playsInline src={previewUrl} />
                     ) : getPreviewKind(selected) === "audio" ? (
                       <audio controls src={previewUrl} />
-                    ) : getPreviewKind(selected) === "pdf" || getPreviewKind(selected) === "text" ? (
+                    ) : getPreviewKind(selected) === "pdf" ? (
+                      <div className="radar-pdf-card" dir="rtl">
+                        <span className="radar-pdf-icon" aria-hidden="true">PDF</span>
+                        <div className="radar-pdf-copy">
+                          <strong>{selected.title}</strong>
+                          <span>ملف PDF · اضغطي لفتح الملف كاملًا</span>
+                        </div>
+                        <a className="radar-pdf-open" href={previewUrl} target="_blank" rel="noopener noreferrer">فتح ملف PDF ↗</a>
+                      </div>
+                    ) : getPreviewKind(selected) === "text" ? (
                       <iframe src={previewUrl} title={"معاينة " + selected.title} />
                     ) : (
                       <a href={previewUrl} target="_blank" rel="noreferrer">فتح أو تنزيل الملف في نافذة جديدة ↗</a>
