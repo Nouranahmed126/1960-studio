@@ -3371,3 +3371,12 @@ body .studio-museum .museum-polaroid:nth-child(4n){
  .radar-review-form .gold-stamp-options{gap:5px}
  .radar-review-form .gold-stamp-options button{font-size:10px;padding:7px 8px}
 }
+
+
+/* Give the three review states clear text contrast inside the supervisor radar. */
+.supervisor-v2 .submission-radar .radar-item.radar-status-unseen .radar-item-text em{color:#b52f48!important;font-weight:850!important}
+.supervisor-v2 .submission-radar .radar-item.radar-status-pending .radar-item-text em{color:#9a741f!important;font-weight:850!important}
+.supervisor-v2 .submission-radar .radar-item.radar-status-reviewed .radar-item-text em{color:#26764f!important;font-weight:850!important}
+.supervisor-v2 .submission-radar .radar-item.radar-status-unseen{box-shadow:inset -3px 0 0 #d9485f,0 4px 12px #d9485f0b!important}
+.supervisor-v2 .submission-radar .radar-item.radar-status-pending{box-shadow:inset -3px 0 0 #d2a84b,0 4px 12px #d2a84b0b!important}
+.supervisor-v2 .submission-radar .radar-item.radar-status-reviewed{box-shadow:inset -3px 0 0 #3d9b70,0 4px 12px #3d9b700b!important}
