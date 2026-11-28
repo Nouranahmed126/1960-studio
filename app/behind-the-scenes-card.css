@@ -534,3 +534,9 @@
   .reference-hub .reference-bts-flare::before,
   .reference-hub .reference-bts-flare::after{animation:none!important}
 }
+
+
+/* Hide only the lower-right decorative shimmer star; preserve all banner motion. */
+.reference-hub .reference-bts-shimmer-badge{
+  display:none!important;
+}
