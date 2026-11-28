@@ -361,7 +361,7 @@ export default function SubmissionRadar({
     setSavedMessage("");
   }
 
-  if (!allowed || (hideWhenClear && unseen === 0 && pending === 0)) return null;
+  if (!allowed || (hideWhenClear && !open && unseen === 0 && pending === 0)) return null;
 
   const triggerText = unseen > 0
     ? "REC · لديكِ " + unseen + " تسليمات جديدة · " + pending + " بانتظار التقييم — عرض الكل"
