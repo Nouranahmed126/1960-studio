@@ -35,12 +35,10 @@ function PdfCanvasPage({
   pdfDocument,
   pageNumber,
   pageCount,
-  sourceUrl,
 }: {
   pdfDocument: PDFDocumentProxy;
   pageNumber: number;
   pageCount: number;
-  sourceUrl: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -85,7 +83,12 @@ function PdfCanvasPage({
         setPageRatio(baseViewport.width / baseViewport.height);
 
         const viewport = page.getViewport({ scale: cssWidth / baseViewport.width });
-        const outputScale = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2.5);
+        const requestedScale = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+        const maxCanvasPixels = 12_000_000;
+        const pixelBudgetScale = Math.sqrt(
+          maxCanvasPixels / (viewport.width * viewport.height),
+        );
+        const outputScale = Math.max(1, Math.min(requestedScale, pixelBudgetScale));
 
         canvas.width = Math.ceil(viewport.width * outputScale);
         canvas.height = Math.ceil(viewport.height * outputScale);
@@ -138,7 +141,7 @@ function PdfCanvasPage({
             }
           }
         },
-        { rootMargin: "1000px 0px" },
+        { rootMargin: "650px 0px" },
       );
       intersectionObserver.observe(container);
     } else {
@@ -166,7 +169,7 @@ function PdfCanvasPage({
   return (
     <article className={styles.pdfPage}>
       <header className={styles.pageHeader}>
-        <span>1960 · ORIGINAL PDF</span>
+        <span>1960 · SCREENPLAY</span>
         <strong>
           PAGE {String(pageNumber).padStart(2, "0")} / {String(pageCount).padStart(2, "0")}
         </strong>
@@ -183,8 +186,7 @@ function PdfCanvasPage({
         />
         {pageError && (
           <div className={styles.pageRenderError} role="alert">
-            تعذر عرض هذه الصفحة.
-            <a href={sourceUrl} target="_blank" rel="noopener noreferrer">افتح ملف PDF الأصلي</a>
+            تعذر عرض هذه الصفحة. حاول إغلاق المشهد وفتحه مرة أخرى.
           </div>
         )}
       </div>
@@ -247,14 +249,6 @@ function PdfReader({
     };
   }, [scene.pdfUrl, retry]);
 
-  const openOriginalForPrint = () => {
-    const link = document.createElement("a");
-    link.href = scene.pdfUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.click();
-  };
-
   return (
     <div
       className={styles.reader}
@@ -264,7 +258,7 @@ function PdfReader({
     >
       {loading && (
         <div className={styles.loading} role="status">
-          جارٍ فتح صفحات ملف السيناريو الأصلي…
+          جارٍ تجهيز صفحات المشهد…
         </div>
       )}
 
@@ -286,15 +280,10 @@ function PdfReader({
       {pdfDocument && (
         <>
           <div className={styles.readerToolbar}>
-            <span dir="rtl">عرض ملف PDF الأصلي · {pdfDocument.numPages} صفحات</span>
-            <div className={styles.readerActions}>
-              <button type="button" className={styles.printButton} onClick={openOriginalForPrint}>
-                طباعة / حفظ PDF
-              </button>
-              <button type="button" className={styles.closeButton} onClick={onClose}>
-                إغلاق القراءة
-              </button>
-            </div>
+            <span dir="rtl">قراءة المشهد · {pdfDocument.numPages} صفحات</span>
+            <button type="button" className={styles.closeButton} onClick={onClose}>
+              إغلاق القراءة
+            </button>
           </div>
 
           <div className={styles.pageStack}>
@@ -304,7 +293,6 @@ function PdfReader({
                 pdfDocument={pdfDocument}
                 pageNumber={index + 1}
                 pageCount={pdfDocument.numPages}
-                sourceUrl={scene.pdfUrl}
               />
             ))}
           </div>
@@ -335,7 +323,7 @@ export default function ScreenplaySection() {
       </div>
 
       <div className={styles.stats} aria-label="Screenplay contents">
-        <span>10 FILES</span><i aria-hidden="true" /><span>79 PAGES</span><i aria-hidden="true" /><span>ORIGINAL PDF</span>
+        <span>10 SCENES</span><i aria-hidden="true" /><span>79 PAGES</span><i aria-hidden="true" /><span>DIRECT READING</span>
       </div>
 
       <div className={styles.sceneGrid}>
@@ -361,18 +349,6 @@ export default function ScreenplaySection() {
                 </span>
                 <span className={styles.openIcon} aria-hidden="true">{isOpen ? "−" : "+"}</span>
               </button>
-
-              <div className={styles.downloadRow}>
-                <a
-                  className={styles.downloadButton}
-                  href={scene.pdfUrl}
-                  download
-                  aria-label={"تحميل ملف PDF الأصلي: " + scene.title}
-                >
-                  <span aria-hidden="true">↓</span>
-                  <span>تحميل PDF الأصلي</span>
-                </a>
-              </div>
 
               {isOpen && (
                 <PdfReader
