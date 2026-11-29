@@ -490,8 +490,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sceneCard,
-  .downloadButton {
+  .sceneCard {
     transition: none !important;
   }
 }
