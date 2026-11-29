@@ -29,7 +29,7 @@ function renderScriptLine(line: string, key: string): ReactNode {
   const value = line.trim();
   if (!value) return null;
 
-  const dialogue = value.match(/^(.{1,32}?)\\s*[:：]\\s*(.*)$/u);
+  const dialogue = value.match(/^(.{1,32}?)\s*[:：]\s*(.*)$/u);
   const excludedSpeaker = /^(?:الهدف|داخلي|خارجي|لقطة|اللقطة|المشهد|مشهد|صباح|مساء|نهار|عصر|قطع|سواد)/u;
   if (dialogue && !excludedSpeaker.test(dialogue[1].trim())) {
     return (
@@ -40,7 +40,7 @@ function renderScriptLine(line: string, key: string): ReactNode {
     );
   }
 
-  const speakerOnly = /^(?:حسن|فريدة|عمر|أحد أفراد العائلة|أحد أفراد العيلة|صوت حسن)(?:\\s*\\([^)]*\\))?$/u.test(value);
+  const speakerOnly = /^(?:حسن|فريدة|عمر|أحد أفراد العائلة|أحد أفراد العيلة|صوت حسن)(?:\s*\([^)]*\))?$/u.test(value);
   if (speakerOnly) {
     return <p className={styles.speakerOnly} dir="rtl" lang="ar" key={key}>{value}</p>;
   }
