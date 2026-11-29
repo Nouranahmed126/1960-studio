@@ -84,12 +84,14 @@ export default function SiteNavigation() {
     const next = !editMode;
     setEditMode(next);
     window.dispatchEvent(new CustomEvent("site:toggle-edit-mode", { detail: next }));
+    setNavExpanded(false);
   }
 
   return (
     <>
       <button
         className={"site-menu-trigger" + (path === "/decor-studio" ? " studio-character-menu" : "")}
+        data-site-editor-ui
         aria-expanded={open}
         aria-controls="site-menu"
         onClick={() => setOpen(!open)}
@@ -99,8 +101,8 @@ export default function SiteNavigation() {
 
       {open && (
         <>
-          <div className="site-menu-shade" onClick={() => setOpen(false)} />
-          <nav id="site-menu" className="site-menu-panel site-menu-compact" aria-label="كل أقسام الموقع">
+          <div className="site-menu-shade" data-site-editor-ui onClick={() => setOpen(false)} />
+          <nav id="site-menu" className="site-menu-panel site-menu-compact" data-site-editor-ui aria-label="كل أقسام الموقع">
             <div className="site-menu-header">
               <strong>Plateau Crew Hub</strong>
               <button onClick={() => setOpen(false)} aria-label="إغلاق القائمة">✕</button>
@@ -147,6 +149,7 @@ export default function SiteNavigation() {
       <button
         type="button"
         className={"site-bottom-toggle" + (navExpanded ? " is-expanded" : "")}
+        data-site-editor-ui
         aria-label={navExpanded ? "إخفاء شريط التنقل" : "إظهار شريط التنقل"}
         aria-expanded={navExpanded}
         onClick={() => setNavExpanded((value) => !value)}
@@ -154,6 +157,7 @@ export default function SiteNavigation() {
 
       <nav
         className={"site-bottom-nav site-bottom-collapsible" + (navExpanded ? " is-expanded" : "")}
+        data-site-editor-ui
         aria-label="التنقل السريع"
         aria-hidden={!navExpanded}
       >

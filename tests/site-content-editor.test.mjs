@@ -15,6 +15,7 @@ test("site-wide text editing is mounted globally and restricted to approved supe
   assert.match(editor, /site:toggle-edit-mode/);
   assert.match(navigation, /site:toggle-edit-mode/);
   assert.match(navigation, /site-bottom-edit/);
+  assert.match(navigation, /data-site-editor-ui/);
   assert.match(navigation, /تحرير/);
   assert.match(navigation, /screenplay-admin/);
   assert.doesNotMatch(editor, /styles\.toolbar|إدارة المشاهد|اضغطي على أي نص لتعديله/);

@@ -414,6 +414,7 @@ export default function ScreenplaySection() {
                 <button
                   type="button"
                   className={styles.pdfButton}
+                  data-no-site-edit
                   aria-label={"فتح ملف PDF: " + scene.title}
                   onClick={() => setActiveId(scene.id)}
                 >

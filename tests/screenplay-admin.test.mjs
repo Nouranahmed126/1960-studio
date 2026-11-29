@@ -7,8 +7,9 @@ const manager = readFileSync(new URL("../app/screenplay-admin/page.tsx", import.
 const css = readFileSync(new URL("../app/screenplay-section.module.css", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../supabase/migrations/20261129021828_supervisor_site_editor_and_screenplay_manager.sql", import.meta.url), "utf8");
 
-test("screenplay cards open an in-page PDF viewer with zoom controls and a compact icon", () => {
+test("screenplay cards open an in-page PDF viewer with compact, unshadowed PDF controls", () => {
   assert.match(reader, /className={styles\.pdfButton}/);
+  assert.match(reader, /data-no-site-edit/);
   assert.match(reader, /className={styles\.viewerBackdrop}/);
   assert.match(reader, /setZoom/);
   assert.match(reader, /ملاءمة الشاشة/);
