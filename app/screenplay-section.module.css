@@ -982,3 +982,59 @@ body .sceneToggle .pdfButton:not(:disabled) .pdfFileIcon span {
     transform: none !important;
   }
 }
+
+
+/* 29 Nov — the whole screenplay tile opens its PDF; the animated double orbit frames above stay intact. */
+.sceneToggle {
+  justify-content: center !important;
+  min-height: 100px !important;
+  padding: 16px 18px !important;
+  text-align: center !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.sceneToggle:focus-visible {
+  outline: 2px solid #d2b16c !important;
+  outline-offset: -7px;
+}
+
+.sceneToggle:active {
+  filter: brightness(.985);
+}
+
+.sceneCopy {
+  width: 100%;
+  align-items: center !important;
+  gap: 5px !important;
+  text-align: center !important;
+  pointer-events: none;
+}
+
+.sceneCopy small {
+  color: #8a6d91 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  letter-spacing: .18em !important;
+}
+
+.sceneCopy strong {
+  color: #432a52 !important;
+  font-size: clamp(15px, 2.2vw, 19px) !important;
+  line-height: 1.3 !important;
+}
+
+.sceneCopy em {
+  color: #806c8b !important;
+  font-size: 10px !important;
+  opacity: .85 !important;
+}
+
+@media (max-width: 700px) {
+  .sceneToggle {
+    min-height: 100px !important;
+    padding: 14px 12px !important;
+  }
+}

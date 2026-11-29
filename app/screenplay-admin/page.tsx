@@ -43,8 +43,8 @@ const themeLabels: Record<SceneTheme, string> = {
 };
 
 const emptyNewScene: NewScene = {
-  number: "T2",
-  label: "TRANSITION 02",
+  number: "12",
+  label: "TRANSITION 03",
   title: "",
   kind: "لقطة انتقالية",
   category: "transition",
@@ -456,8 +456,8 @@ export default function ScreenplayAdminPage() {
               setNewScene((current) => ({
                 ...current,
                 category,
-                number: category === "transition" ? "T2" : category === "ending" ? "END" : category === "opening" ? "00" : "09",
-                kind: category === "transition" ? "لقطة انتقالية" : category === "ending" ? "النهاية" : category === "opening" ? "افتتاحية" : "مشهد",
+                number: category === "transition" ? "12" : category === "ending" ? "09" : category === "opening" ? "01" : "09",
+                kind: category === "transition" ? "لقطة انتقالية" : category === "ending" ? "المشهد التاسع" : category === "opening" ? "المشهد الأول" : "مشهد",
                 label: category === "transition" ? "TRANSITION NEW" : category === "ending" ? "THE END" : category === "opening" ? "OPENING SEQUENCE" : "SCENE NEW",
               }));
             }}>

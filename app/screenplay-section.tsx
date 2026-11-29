@@ -23,16 +23,17 @@ type SceneInfo = {
 };
 
 const fallbackScenes: SceneInfo[] = [
-  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية", category: "opening", pdfUrl: "/screenplay-pdfs/00-opening-sequence.pdf", theme: "lavender", displayOrder: 0 },
-  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول", category: "scene", pdfUrl: "/screenplay-pdfs/01-scene-01-comedy.pdf", theme: "lavender", displayOrder: 1 },
+  { id: "opening", number: "01", label: "SCENE 01", title: "الهوك — لعبة الاستغماية", pages: 9, kind: "المشهد الأول", category: "opening", pdfUrl: "/screenplay-pdfs/00-opening-sequence.pdf", theme: "lavender", displayOrder: 0 },
+  { id: "scene-01", number: "02", label: "SCENE 02", title: "المشهد الكوميدي", pages: 9, kind: "المشهد الثاني", category: "scene", pdfUrl: "/screenplay-pdfs/01-scene-01-comedy.pdf", theme: "lavender", displayOrder: 1 },
   { id: "scene-03", number: "03", label: "SCENE 03", title: "وصول عمر", pages: 10, kind: "المشهد الثالث", category: "scene", pdfUrl: "/screenplay-pdfs/03-omar-arrival.pdf", theme: "lavender", displayOrder: 2 },
   { id: "scene-04", number: "04", label: "SCENE 04", title: "صندوق الذكريات", pages: 6, kind: "المشهد الرابع", category: "scene", pdfUrl: "/screenplay-pdfs/04-memory-box.pdf", theme: "lavender", displayOrder: 3 },
   { id: "scene-05", number: "05", label: "SCENE 05", title: "الصراع الدرامي", pages: 20, kind: "المشهد الخامس", category: "scene", pdfUrl: "/screenplay-pdfs/05-dramatic-conflict.pdf", theme: "lavender", displayOrder: 4 },
   { id: "scene-06", number: "06", label: "SCENE 06", title: "الدخول للوثائقي", pages: 7, kind: "المشهد السادس", category: "scene", pdfUrl: "/screenplay-pdfs/06-documentary-entry.pdf", theme: "lavender", displayOrder: 5 },
   { id: "scene-07", number: "07", label: "SCENE 07", title: "صلاة الجمعة", pages: 4, kind: "المشهد السابع", category: "scene", pdfUrl: "/screenplay-pdfs/07-friday-prayer.pdf", theme: "lavender", displayOrder: 6 },
   { id: "scene-08", number: "08", label: "SCENE 08", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد الثامن", category: "scene", pdfUrl: "/screenplay-pdfs/08-friday-family-gathering.pdf", theme: "lavender", displayOrder: 7 },
-  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية", category: "ending", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf", theme: "lavender", displayOrder: 8 },
-  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T1-braid-transition.pdf", theme: "lavender", displayOrder: 9 },
+  { id: "ending", number: "09", label: "SCENE 09", title: "نهاية لعبة الاستغماية", pages: 6, kind: "المشهد التاسع", category: "ending", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf", theme: "lavender", displayOrder: 8 },
+  { id: "transition-01", number: "10", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T1-braid-transition.pdf", theme: "lavender", displayOrder: 9 },
+  { id: "transition-02", number: "11", label: "TRANSITION 02", title: "مشوار السوق", pages: 5, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T2-market-walk.pdf", theme: "lavender", displayOrder: 10 },
 ];
 
 const themeStyles: Record<SceneTheme, { background: string; text: string; muted: string }> = {
@@ -380,7 +381,7 @@ export default function ScreenplaySection() {
           <span className={styles.kicker}>THE STORY · SCENE BY SCENE</span>
           <h2 id="screenplay-heading" className={styles.heading}>1960 — THE COMPLETE SCREENPLAY</h2>
           <p className={styles.description} dir="rtl">
-            كل مشاهد الفيلم في مكان واحد؛ اضغطي على علامة PDF لفتح الصفحات الأصلية والتكبير داخل الموقع.
+            كل مشاهد الفيلم في مكان واحد؛ اضغطي على أي بطاقة لفتح المشهد وقراءة الصفحات الأصلية والتكبير داخل الموقع.
           </p>
         </div>
         <div className={styles.filmStamp} aria-hidden="true">
@@ -404,23 +405,20 @@ export default function ScreenplaySection() {
 
           return (
             <article className={styles.sceneCard} key={scene.id}>
-              <div className={styles.sceneToggle} style={sceneStyle}>
-                <span className={styles.sceneNumber}>{scene.number}</span>
+              <button
+                type="button"
+                className={styles.sceneToggle}
+                style={sceneStyle}
+                data-no-site-edit
+                aria-label={"فتح ملف PDF: " + scene.title}
+                onClick={() => setActiveId(scene.id)}
+              >
                 <span className={styles.sceneCopy} dir="rtl">
                   <small>{scene.label}</small>
                   <strong>{scene.title}</strong>
-                  <em>{scene.pages} صفحات · {scene.kind}</em>
+                  <em>{scene.kind}</em>
                 </span>
-                <button
-                  type="button"
-                  className={styles.pdfButton}
-                  data-no-site-edit
-                  aria-label={"فتح ملف PDF: " + scene.title}
-                  onClick={() => setActiveId(scene.id)}
-                >
-                  <span className={styles.pdfFileIcon} aria-hidden="true"><span>PDF</span></span>
-                </button>
-              </div>
+              </button>
             </article>
           );
         })}
