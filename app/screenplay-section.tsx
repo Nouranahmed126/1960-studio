@@ -414,6 +414,7 @@ export default function ScreenplaySection() {
                 <button
                   type="button"
                   className={styles.pdfButton}
+                  data-no-site-edit
                   aria-label={"فتح ملف PDF: " + scene.title}
                   onClick={() => setActiveId(scene.id)}
                 >
@@ -424,10 +425,6 @@ export default function ScreenplaySection() {
           );
         })}
       </div>
-
-      <p className={styles.footerNote} dir="rtl">
-        تُعرض صفحات ملفات PDF الأصلية داخل الموقع مع أدوات التكبير فقط، دون أزرار تحميل أو طباعة.
-      </p>
 
       {activeScene && <PdfReader scene={activeScene} onClose={() => setActiveId(null)} />}
     </section>

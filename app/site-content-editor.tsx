@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getAuthUser, getPublicSupabase, getSupabase } from "../lib/supabase-browser";
 import styles from "./site-content-editor.module.css";
@@ -81,6 +80,17 @@ export default function SiteContentEditor() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const hoveredRef = useRef<Element | null>(null);
+
+  useEffect(() => {
+    const handleToggle = (event: Event) => {
+      const requestedMode = (event as CustomEvent<boolean>).detail;
+      setSelected(null);
+      setMessage("");
+      setMode((current) => typeof requestedMode === "boolean" ? requestedMode : !current);
+    };
+    window.addEventListener("site:toggle-edit-mode", handleToggle);
+    return () => window.removeEventListener("site:toggle-edit-mode", handleToggle);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -269,54 +279,32 @@ export default function SiteContentEditor() {
     window.location.reload();
   }
 
-  if (!isSupervisor) return null;
+  if (!isSupervisor || !selected) return null;
 
   return (
-    <>
-      <div className={styles.toolbar} data-site-editor-ui>
-        <button
-          type="button"
-          className={mode ? styles.activeButton : styles.mainButton}
-          onClick={() => {
-            setSelected(null);
-            setMode((value) => !value);
-            setMessage("");
-          }}
-        >
-          {mode ? "إنهاء تعديل النصوص" : "✎ تعديل نصوص الموقع"}
-        </button>
-        <Link className={styles.manageLink} href="/screenplay-admin">
-          إدارة المشاهد
-        </Link>
-        {mode && <span className={styles.hint}>اضغطي على أي نص لتعديله</span>}
-      </div>
-
-      {selected && (
-        <div className={styles.modalBackdrop} data-site-editor-ui>
-          <section className={styles.editorModal} role="dialog" aria-modal="true" aria-labelledby="site-edit-title" dir="rtl">
-            <h2 id="site-edit-title">تعديل نص الصفحة</h2>
-            <p>التعديل خاص بهذه الصفحة، ويظهر للزوار بعد الحفظ.</p>
-            <textarea
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              rows={5}
-              autoFocus
-            />
-            {message && <p className={styles.message} role="alert">{message}</p>}
-            <div className={styles.actions}>
-              <button type="button" disabled={saving} onClick={() => void saveText()}>
-                {saving ? "جارٍ الحفظ…" : "حفظ التعديل"}
-              </button>
-              <button type="button" className={styles.resetButton} disabled={saving} onClick={() => void resetText()}>
-                استعادة النص الأصلي
-              </button>
-              <button type="button" className={styles.cancelButton} disabled={saving} onClick={() => setSelected(null)}>
-                إلغاء
-              </button>
-            </div>
-          </section>
+    <div className={styles.modalBackdrop} data-site-editor-ui>
+      <section className={styles.editorModal} role="dialog" aria-modal="true" aria-labelledby="site-edit-title" dir="rtl">
+        <h2 id="site-edit-title">تعديل نص الصفحة</h2>
+        <p>التعديل خاص بهذه الصفحة، ويظهر للزوار بعد الحفظ.</p>
+        <textarea
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          rows={5}
+          autoFocus
+        />
+        {message && <p className={styles.message} role="alert">{message}</p>}
+        <div className={styles.actions}>
+          <button type="button" disabled={saving} onClick={() => void saveText()}>
+            {saving ? "جارٍ الحفظ…" : "حفظ التعديل"}
+          </button>
+          <button type="button" className={styles.resetButton} disabled={saving} onClick={() => void resetText()}>
+            استعادة النص الأصلي
+          </button>
+          <button type="button" className={styles.cancelButton} disabled={saving} onClick={() => setSelected(null)}>
+            إلغاء
+          </button>
         </div>
-      )}
-    </>
+      </section>
+    </div>
   );
 }
