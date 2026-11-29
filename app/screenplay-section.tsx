@@ -97,6 +97,7 @@ function PdfCanvasPage({
         if (!context) throw new Error("canvas-context-unavailable");
 
         const task = page.render({
+          canvas,
           canvasContext: context,
           viewport,
           transform: outputScale > 1
