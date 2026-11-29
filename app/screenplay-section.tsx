@@ -13,16 +13,16 @@ type SceneData = {
 };
 
 const sceneIndex = [
-  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية" },
-  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول" },
-  { id: "scene-03", number: "03", label: "SCENE 03", title: "وصول عمر", pages: 10, kind: "المشهد الثالث" },
-  { id: "scene-04", number: "04", label: "SCENE 04", title: "صندوق الذكريات", pages: 6, kind: "المشهد الرابع" },
-  { id: "scene-05", number: "05", label: "SCENE 05", title: "الصراع الدرامي", pages: 20, kind: "المشهد الخامس" },
-  { id: "scene-06", number: "06", label: "SCENE 06", title: "الدخول للوثائقي", pages: 7, kind: "المشهد السادس" },
-  { id: "scene-07", number: "07", label: "SCENE 07", title: "صلاة الجمعة", pages: 4, kind: "المشهد السابع" },
-  { id: "scene-08", number: "08", label: "SCENE 08", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد الثامن" },
-  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية" },
-  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية" },
+  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية", pdfUrl: "/screenplay-pdfs/00-opening-sequence.pdf" },
+  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول", pdfUrl: "/screenplay-pdfs/01-scene-01-comedy.pdf" },
+  { id: "scene-03", number: "03", label: "SCENE 03", title: "وصول عمر", pages: 10, kind: "المشهد الثالث", pdfUrl: "/screenplay-pdfs/03-omar-arrival.pdf" },
+  { id: "scene-04", number: "04", label: "SCENE 04", title: "صندوق الذكريات", pages: 6, kind: "المشهد الرابع", pdfUrl: "/screenplay-pdfs/04-memory-box.pdf" },
+  { id: "scene-05", number: "05", label: "SCENE 05", title: "الصراع الدرامي", pages: 20, kind: "المشهد الخامس", pdfUrl: "/screenplay-pdfs/05-dramatic-conflict.pdf" },
+  { id: "scene-06", number: "06", label: "SCENE 06", title: "الدخول للوثائقي", pages: 7, kind: "المشهد السادس", pdfUrl: "/screenplay-pdfs/06-documentary-entry.pdf" },
+  { id: "scene-07", number: "07", label: "SCENE 07", title: "صلاة الجمعة", pages: 4, kind: "المشهد السابع", pdfUrl: "/screenplay-pdfs/07-friday-prayer.pdf" },
+  { id: "scene-08", number: "08", label: "SCENE 08", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد الثامن", pdfUrl: "/screenplay-pdfs/08-friday-family-gathering.pdf" },
+  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", pdfUrl: "/screenplay-pdfs/T1-braid-transition.pdf" },
+  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf" },
 ];
 
 function renderScriptLine(line: string, key: string): ReactNode {
@@ -150,6 +150,18 @@ export default function ScreenplaySection() {
                 </span>
                 <span className={styles.openIcon} aria-hidden="true">{isOpen ? "−" : "+"}</span>
               </button>
+
+              <div className={styles.downloadRow}>
+                <a
+                  className={styles.downloadButton}
+                  href={scene.pdfUrl}
+                  download
+                  aria-label={"تحميل ملف PDF الأصلي: " + scene.title}
+                >
+                  <span aria-hidden="true">↓</span>
+                  <span>تحميل PDF الأصلي</span>
+                </a>
+              </div>
 
               {isOpen && (
                 <div className={styles.reader} id={"screenplay-reader-" + scene.id} role="region" aria-label={"قراءة " + scene.title}>

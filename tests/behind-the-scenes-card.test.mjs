@@ -16,7 +16,7 @@ test("Behind the Scenes card is polished and responsive", () => {
   assert.match(home, /href="\/gallery"/);
   assert.match(home, /reference-bts-orbit-star/);
   assert.match(home, /reference-bts-shimmer-badge/);
-  assert.match(home, /reference-bts-attribution-sr/);
+  assert.ok(home.includes('src="/behind-the-scenes-hero.avif"'));
   assert.doesNotMatch(home, /reference-bts-credit/);
   assert.match(css, /reference-bts-star-orbit/);
   assert.match(css, /reference-bts-badge-shimmer/);

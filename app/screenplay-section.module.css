@@ -182,6 +182,43 @@
   font: inherit;
 }
 
+.downloadRow {
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 16px 12px;
+  direction: rtl;
+}
+
+.downloadButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #d1b16b;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #fffdf7, #eee2c5);
+  color: #523764;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 5px #49345612;
+  font-family: Arial, Tahoma, sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.downloadButton:hover {
+  background: linear-gradient(110deg, #f7edcf, #dfc98f);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px #49345620;
+  transform: translateY(-1px);
+}
+
+.downloadButton:focus-visible {
+  outline: 2px solid #8a68a2;
+  outline-offset: 3px;
+}
+
 .sceneNumber {
   display: grid;
   flex: 0 0 43px;
