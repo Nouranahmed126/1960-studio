@@ -1,0 +1,72 @@
+body main.supervisor-access {
+  display: grid;
+  place-items: center;
+  min-height: 75svh;
+  padding: 24px 16px 100px;
+  background: #ffffff !important;
+  color: #30203e !important;
+}
+
+body main.supervisor-access .supervisor-access-card {
+  width: min(100%, 28rem);
+  padding: clamp(20px, 7vw, 34px);
+  border: 2px solid #8864a7 !important;
+  outline: 1px solid #c39545;
+  outline-offset: -6px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #fff 44%, #f1e8fa);
+  color: #30203e;
+  box-shadow: 0 12px 32px rgb(62 33 92 / 10%);
+}
+
+.supervisor-access-card h1 {
+  margin: 10px 0 22px;
+  color: #3b2452;
+  font-size: clamp(22px, 6.5vw, 32px);
+  line-height: 1.25;
+  text-shadow: none !important;
+}
+
+.supervisor-access-brand {
+  display: inline-block;
+  font-weight: 700;
+}
+
+.supervisor-access-form,
+.supervisor-access-options {
+  display: grid;
+  gap: 10px;
+}
+
+.supervisor-access-options {
+  margin-top: 16px;
+}
+
+.supervisor-access-form :is(input, select, button),
+.supervisor-access-options button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+
+.supervisor-access-form input {
+  text-align: center;
+  letter-spacing: .38em;
+}
+
+.supervisor-access-card :focus-visible {
+  outline: 2px solid #785192;
+  outline-offset: 3px;
+}
+
+.supervisor-access-card p {
+  margin: 0;
+}
+
+body .supervisor-access-card .supervisor-access-error {
+  color: #9b232b !important;
+}

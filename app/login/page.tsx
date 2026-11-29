@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { getSupabase } from "../../lib/supabase-browser";
 
 function getSafeNextPath() {
@@ -17,6 +18,8 @@ export default function Login() {
   useEffect(() => {
     const db = getSupabase();
     if (!db) return;
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("fresh") === "1" && getSafeNextPath() === "/supervisor-access") return;
     let active = true;
     void db.auth.getSession().then(({ data: { session } }) => {
       if (active && session?.user) window.location.replace(session.user.app_metadata?.must_change_password === true ? "/change-password" : getSafeNextPath());
@@ -80,6 +83,7 @@ export default function Login() {
           {message && <p className="studio-login-error" role="alert">{message}</p>}
           <p style={{ margin: "10px 0 0", color: "#6d5a75", fontSize: 14, textAlign: "center", lineHeight: 1.7 }}>نسيت بيانات الدخول؟ تواصلي مع المشرفة لاستعادة اسم المستخدم أو طلب كلمة مرور مؤقتة.</p>
         </form>
+        <Link href="/supervisor-access" style={{display:"block", marginTop:16, textAlign:"center"}}>دخول سريع للمشرفين</Link>
       </section>
     </main>
   );
