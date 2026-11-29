@@ -38,7 +38,7 @@ test("PDF.js uses a locally served worker matching the pinned dependency", () =>
 });
 
 test("all twelve screenplay PDFs remain available", () => {
-  const paths = [...source.matchAll(/pdfUrl:\\s*"([^"]+)"/g)].map((match) => match[1]);
+  const paths = [...source.matchAll(/pdfUrl:\s*"([^"]+)"/g)].map((match) => match[1]);
   assert.equal(paths.length, 12);
   assert.ok(paths.includes("/screenplay-pdfs/T3-small-piece.pdf"));
   for (const path of paths) {
