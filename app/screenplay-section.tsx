@@ -37,7 +37,7 @@ function PdfCanvasPage({
   pageCount,
   sourceUrl,
 }: {
-  pdfDocument: PdfDocumentProxy;
+  pdfDocument: PDFDocumentProxy;
   pageNumber: number;
   pageCount: number;
   sourceUrl: string;
@@ -199,7 +199,7 @@ function PdfReader({
   scene: SceneInfo;
   onClose: () => void;
 }) {
-  const [pdfDocument, setPdfDocument] = useState<PdfDocumentProxy | null>(null);
+  const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
