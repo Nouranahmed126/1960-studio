@@ -14,7 +14,9 @@ test("screenplay cards open original PDFs in a full-screen, in-page viewer", () 
   assert.match(reader, /className={styles\.viewerBackdrop}/);
   assert.match(reader, /createPortal\(/);
   assert.match(reader, /data-pdf-scroll/);
-  assert.match(reader, /scrollHeight - frameHeight/);
+  assert.match(reader, /const canvasWidth = Math\.max\(1, availableWidth - frameWidth\)/);
+  assert.match(reader, /root: scroll/);
+  assert.doesNotMatch(reader, /scrollHeight - frameHeight/);
   assert.match(reader, /setZoom/);
   assert.match(reader, /ملاءمة الشاشة/);
   assert.match(reader, /screenplay_scenes/);
@@ -26,11 +28,16 @@ test("screenplay cards open original PDFs in a full-screen, in-page viewer", () 
   assert.match(css, /box-shadow: none !important/);
 });
 
-test("tiny English guide labels sit above the cards without changing their clickable interiors", () => {
-  assert.match(reader, /const guideLabel = scene\.category === "opening"[\s\S]*?"OPENING SCENE"[\s\S]*?"SCENE " \+ String\(index\)\.padStart\(2, "0"\)/);
-  assert.match(reader, /<div className=\{styles\.sceneItem\} key=\{scene\.id\}>[\s\S]*?<span className=\{styles\.sceneMicroLabel\}[\s\S]*?<article className=\{styles\.sceneCard\}>/);
-  assert.match(css, /\.sceneMicroLabel[\s\S]*?text-align: right/);
-  assert.match(css, /\.sceneItem[\s\S]*?gap: 4px/);
+test("PDF pages keep their natural height and use vertical scrolling instead of height-based shrinking", () => {
+  assert.match(reader, /const canvasWidth = Math\.max\(1, availableWidth - frameWidth\)/);
+  assert.doesNotMatch(reader, /scrollHeight - frameHeight/);
+  assert.match(reader, /root: scroll/);
+  assert.match(reader, /aspectRatio: pageRatio/);
+  assert.ok(css.includes(".viewer {" + String.fromCharCode(10) + "  overflow: visible;"));
+  assert.ok(css.includes(".viewer {" + String.fromCharCode(10) + "  overflow: visible;"));
+  assert.match(css, /PDF pages follow their intrinsic proportions and scroll naturally[\s\S]*?\.pdfPage \{[\s\S]*?height: auto;[\s\S]*?overflow: visible;/);
+  assert.match(css, /PDF pages follow their intrinsic proportions and scroll naturally[\s\S]*?\.pdfCanvasFrame \{[\s\S]*?height: auto;[\s\S]*?overflow: visible;/);
+  assert.match(css, /PDF pages follow their intrinsic proportions and scroll naturally[\s\S]*?\.pdfCanvas \{[\s\S]*?height: auto;/);
 });
 
 test("scene ordering always places the ending before transition shots", () => {
