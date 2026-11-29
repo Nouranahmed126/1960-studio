@@ -1,4 +1,4 @@
- .section {
+.section {
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -39,9 +39,7 @@
   margin-bottom: 16px;
 }
 
-.headerCopy {
-  min-width: 0;
-}
+.headerCopy { min-width: 0; }
 
 .kicker {
   display: block;
@@ -288,11 +286,12 @@
 .reader {
   display: grid;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
   padding: 12px;
+  overflow-x: hidden;
   border-top: 1px solid #d9c6e4;
-  background:
-    radial-gradient(ellipse at 50% 0%, #674b78, transparent 65%),
-    linear-gradient(145deg, #382347, #24172f);
+  background: linear-gradient(145deg, #fffefa, #f6f0fa);
 }
 
 .loading,
@@ -316,6 +315,7 @@
   background: #e7d5a8 !important;
   color: #432a52 !important;
   box-shadow: none !important;
+  cursor: pointer;
 }
 
 .readerToolbar {
@@ -323,10 +323,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #f4e9fa;
+  color: #543b63;
   font-family: Arial, Tahoma, sans-serif;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .readerActions {
@@ -364,21 +364,25 @@
 
 .pageStack {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
 }
 
-.scriptPage {
+.pdfPage {
   width: 100%;
-  max-width: 850px;
+  max-width: 900px;
   min-width: 0;
   margin: 0 auto;
-  padding: clamp(16px, 3vw, 28px);
-  border: 1px solid #d4c5a3;
-  border-radius: 11px;
-  background:
-    linear-gradient(90deg, #fffdf8 0%, #fffefa 48%, #fbf7ed 100%);
-  color: #392b43;
-  box-shadow: 0 5px 15px #140b1b32, inset 0 0 0 4px #fff;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid #d4b66f;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 3px #f0e8f5,
+    0 4px 14px #34233f12;
 }
 
 .pageHeader {
@@ -386,10 +390,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 16px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid #d7c18d;
-  color: #98783c;
+  margin: 0 1px 9px;
+  padding: 2px 3px 8px;
+  border-bottom: 1px solid #e5d7b5;
+  color: #9a7a3d;
   font-size: 8px;
   font-weight: 900;
   letter-spacing: .14em;
@@ -401,79 +405,44 @@
   letter-spacing: .1em;
 }
 
-.scriptLines {
-  display: grid;
-  gap: 6px;
-  direction: rtl;
-  font-family: Arial, Tahoma, sans-serif;
+.pdfCanvasFrame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 210 / 297;
+  background: #fff;
 }
 
-.actionLine,
-.directionLine,
-.dialogueLine,
-.speakerOnly,
-.emptyPage {
+.pdfCanvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
   margin: 0;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  font-size: clamp(12px, 1.5vw, 14px);
-  line-height: 1.95;
-  text-align: right;
-  unicode-bidi: plaintext;
+  background: #fff;
 }
 
-.actionLine {
-  color: #493a50;
-}
-
-.directionLine {
-  margin: 3px 0;
-  padding: 5px 10px;
-  border-right: 2px solid #c5a45e;
-  border-radius: 5px 0 0 5px;
-  background: #f3edf7;
-  color: #786783;
-  font-size: 12px;
-  font-style: italic;
-}
-
-.dialogueLine {
+.pageRenderError {
+  position: absolute;
+  inset: 0;
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding: 3px 11px 3px 4px;
-  border-right: 3px solid #b68c3d;
-  border-radius: 4px 0 0 4px;
-  background: #fffaf0;
-  color: #3e294b;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: #fffdf8;
+  color: #684c75;
+  font-family: Arial, Tahoma, sans-serif;
+  font-size: 13px;
+  text-align: center;
 }
 
-.dialogueLine strong,
-.speakerOnly {
+.pageRenderError a {
   color: #795b31;
   font-weight: 900;
-}
-
-.dialogueLine span {
-  color: #3e294b;
-  font-weight: 650;
-}
-
-.speakerOnly {
-  margin-top: 5px;
-  padding-right: 12px;
-  color: #8c6a34;
-  font-size: 12px;
-  letter-spacing: .02em;
-}
-
-.emptyPage {
-  padding: 24px 12px;
-  border: 1px dashed #cdbb94;
-  border-radius: 8px;
-  color: #8a7890;
-  text-align: center;
+  text-decoration: underline;
 }
 
 .footerNote {
@@ -492,9 +461,7 @@
     border-radius: 21px;
   }
 
-  .header {
-    gap: 10px;
-  }
+  .header { gap: 10px; }
 
   .kicker {
     margin-bottom: 6px;
@@ -518,13 +485,8 @@
     box-shadow: inset 0 0 0 2px #fff, 0 0 0 4px #d9c5e5, 0 5px 9px #49345620;
   }
 
-  .filmStamp span {
-    font-size: 18px;
-  }
-
-  .filmStamp small {
-    font-size: 5px;
-  }
+  .filmStamp span { font-size: 18px; }
+  .filmStamp small { font-size: 5px; }
 
   .stats {
     gap: 7px;
@@ -550,13 +512,8 @@
     font-size: 12px;
   }
 
-  .sceneCopy strong {
-    font-size: 13px;
-  }
-
-  .sceneCopy em {
-    font-size: 9px;
-  }
+  .sceneCopy strong { font-size: 13px; }
+  .sceneCopy em { font-size: 9px; }
 
   .reader {
     gap: 9px;
@@ -569,9 +526,7 @@
     font-size: 10px;
   }
 
-  .readerActions {
-    width: 100%;
-  }
+  .readerActions { width: 100%; }
 
   .printButton,
   .closeButton {
@@ -580,62 +535,35 @@
     font-size: 10px !important;
   }
 
-  .scriptPage {
-    padding: 13px 11px;
-    border-radius: 8px;
+  .pageStack { gap: 10px; }
+
+  .pdfPage {
+    padding: 7px;
+    border-radius: 9px;
   }
 
   .pageHeader {
-    margin-bottom: 11px;
+    margin-bottom: 7px;
+    padding-bottom: 6px;
     font-size: 7px;
   }
 
-  .pageHeader strong {
-    font-size: 8px;
-  }
-
-  .scriptLines {
-    gap: 5px;
-  }
-
-  .actionLine,
-  .directionLine,
-  .dialogueLine,
-  .speakerOnly,
-  .emptyPage {
-    font-size: 12px;
-    line-height: 1.85;
-  }
-
-  .directionLine {
-    font-size: 11px;
-  }
+  .pageHeader strong { font-size: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sceneCard {
+  .sceneCard,
+  .downloadButton {
     transition: none !important;
   }
 }
 
 @page {
   size: A4;
-  margin: 13mm;
+  margin: 0;
 }
 
 @media print {
-  :global(body) > *:not(:has(.section)) {
-    display: none !important;
-  }
-
-  :global(main.reference-hub) > :not(.section) {
-    display: none !important;
-  }
-
-  .section {
-    visibility: visible !important;
-  }
-
   .section {
     position: absolute !important;
     top: 0 !important;
@@ -655,17 +583,13 @@
   .stats,
   .footerNote,
   .sceneToggle,
+  .downloadRow,
   .readerToolbar {
     display: none !important;
   }
 
-  .sceneGrid {
-    display: block !important;
-  }
-
-  .sceneCard:not(.isOpen) {
-    display: none !important;
-  }
+  .sceneGrid { display: block !important; }
+  .sceneCard:not(.isOpen) { display: none !important; }
 
   .sceneCard.isOpen {
     display: block !important;
@@ -681,50 +605,31 @@
     background: #fff !important;
   }
 
-  .pageStack {
-    display: block !important;
-  }
+  .pageStack { display: block !important; }
 
-  .scriptPage {
+  .pdfPage {
     max-width: none !important;
-    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: #fff !important;
     box-shadow: none !important;
     break-after: page;
     page-break-after: always;
   }
 
-  .scriptPage:last-child {
+  .pdfPage:last-child {
     break-after: auto;
     page-break-after: auto;
   }
 
   .pageHeader {
-    margin-bottom: 10mm !important;
+    margin: 0 0 5mm !important;
+    color: #98783c !important;
   }
 
-  .actionLine,
-  .directionLine,
-  .dialogueLine,
-  .speakerOnly,
-  .emptyPage {
-    color: #222 !important;
-    background: #fff !important;
-    font-size: 11pt !important;
-    line-height: 1.75 !important;
-  }
-
-  .dialogueLine strong,
-  .speakerOnly {
-    color: #333 !important;
-  }
-
-  .printButton,
-  .closeButton {
-    display: none !important;
+  .pdfCanvasFrame,
+  .pdfCanvas {
+    break-inside: avoid;
   }
 }
