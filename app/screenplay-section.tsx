@@ -34,6 +34,7 @@ const fallbackScenes: SceneInfo[] = [
   { id: "ending", number: "09", label: "SCENE 09", title: "نهاية لعبة الاستغماية", pages: 6, kind: "المشهد التاسع", category: "ending", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf", theme: "lavender", displayOrder: 8 },
   { id: "transition-01", number: "10", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T1-braid-transition.pdf", theme: "lavender", displayOrder: 9 },
   { id: "transition-02", number: "11", label: "TRANSITION 02", title: "مشوار السوق", pages: 5, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T2-market-walk.pdf", theme: "lavender", displayOrder: 10 },
+  { id: "transition-03", number: "12", label: "TRANSITION 03", title: "حتة صغيرة", pages: 3, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T3-small-piece.pdf", theme: "lavender", displayOrder: 11 },
 ];
 
 const themeStyles: Record<SceneTheme, { background: string; text: string; muted: string }> = {

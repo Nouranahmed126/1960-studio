@@ -43,8 +43,8 @@ const themeLabels: Record<SceneTheme, string> = {
 };
 
 const emptyNewScene: NewScene = {
-  number: "12",
-  label: "TRANSITION 03",
+  number: "13",
+  label: "TRANSITION 04",
   title: "",
   kind: "لقطة انتقالية",
   category: "transition",
