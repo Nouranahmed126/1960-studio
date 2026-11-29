@@ -452,7 +452,7 @@ export default function ScreenplaySection() {
                 onClick={() => setActiveId(scene.id)}
               >
                 <span className={styles.sceneCopy} dir="rtl">
-                  <small>{scene.label}</small>
+                  <small>{scene.category === "transition" ? `${scene.number} · ${scene.label}` : scene.label}</small>
                   <strong>{scene.title}</strong>
                   <em>{scene.kind}</em>
                 </span>
