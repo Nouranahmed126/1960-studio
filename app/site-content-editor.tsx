@@ -145,14 +145,14 @@ export default function SiteContentEditor() {
     document.body.dataset.siteEditMode = mode ? "true" : "false";
     return () => {
       delete document.body.dataset.siteEditMode;
-      hoveredRef.current?.classList.remove("site-content-edit-hover");
+      hoveredRef.current?.classList.remove(styles.hoverTarget);
       hoveredRef.current = null;
     };
   }, [isSupervisor, mode]);
 
   useEffect(() => {
     if (!isSupervisor || !mode) {
-      hoveredRef.current?.classList.remove("site-content-edit-hover");
+      hoveredRef.current?.classList.remove(styles.hoverTarget);
       hoveredRef.current = null;
       return;
     }
@@ -192,13 +192,13 @@ export default function SiteContentEditor() {
       if (!(target instanceof Element)) return;
       const element = target.closest(excluded) ? null : target;
       if (hoveredRef.current === element) return;
-      hoveredRef.current?.classList.remove("site-content-edit-hover");
+      hoveredRef.current?.classList.remove(styles.hoverTarget);
       hoveredRef.current = element;
-      hoveredRef.current?.classList.add("site-content-edit-hover");
+      hoveredRef.current?.classList.add(styles.hoverTarget);
     };
 
     const handlePointerOut = () => {
-      hoveredRef.current?.classList.remove("site-content-edit-hover");
+      hoveredRef.current?.classList.remove(styles.hoverTarget);
       hoveredRef.current = null;
     };
 
@@ -209,7 +209,7 @@ export default function SiteContentEditor() {
       document.removeEventListener("click", handleClick, true);
       document.removeEventListener("pointerover", handlePointerOver, true);
       document.removeEventListener("pointerout", handlePointerOut, true);
-      hoveredRef.current?.classList.remove("site-content-edit-hover");
+      hoveredRef.current?.classList.remove(styles.hoverTarget);
       hoveredRef.current = null;
     };
   }, [isSupervisor, mode]);

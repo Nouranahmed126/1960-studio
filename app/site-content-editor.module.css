@@ -136,7 +136,7 @@
   color: #a22e37;
 }
 
-:global(body[data-site-edit-mode="true"] .site-content-edit-hover) {
+:global(body[data-site-edit-mode="true"]) .hoverTarget {
   outline: 2px dashed #c9a65f !important;
   outline-offset: 3px !important;
   cursor: text !important;
