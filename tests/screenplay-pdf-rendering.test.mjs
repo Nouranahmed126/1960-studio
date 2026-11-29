@@ -16,7 +16,7 @@ const workerScript = readFileSync(
 );
 
 test("Screenplay reader renders original PDF pages with PDF.js", () => {
-  assert.match(source, /from "pdfjs-dist\/legacy\/build\/pdf\.mjs"/);
+  assert.match(source, /import\("pdfjs-dist\/legacy\/build\/pdf\.mjs"\)/);
   assert.match(source, /pdfjsLib\.getDocument/);
   assert.match(source, /page\.render\(/);
   assert.match(source, /devicePixelRatio/);

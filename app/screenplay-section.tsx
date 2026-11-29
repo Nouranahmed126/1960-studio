@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import styles from "./screenplay-section.module.css";
 
-type PdfDocumentProxy = Awaited<ReturnType<typeof pdfjsLib.getDocument>["promise"]>;
-type PdfPageProxy = Awaited<ReturnType<PdfDocumentProxy["getPage"]>>;
-type PdfRenderTask = ReturnType<PdfPageProxy["render"]>;
+type PdfRenderTask = ReturnType<PDFPageProxy["render"]>;
 
 type SceneInfo = {
   id: string;
@@ -31,8 +29,7 @@ const sceneIndex: SceneInfo[] = [
   { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf" },
 ];
 
-// The matching worker is copied from the pinned pdfjs-dist package during postinstall.
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+// PDF.js is imported inside the client effect so Next.js never evaluates browser rendering APIs during server prerendering.
 
 function PdfCanvasPage({
   pdfDocument,
@@ -213,19 +210,30 @@ function PdfReader({
     setLoadError(false);
     setPdfDocument(null);
 
-    const loadingTask = pdfjsLib.getDocument({
-      url: scene.pdfUrl,
-      isEvalSupported: false,
-    });
+    let destroyLoadingTask: (() => Promise<void>) | null = null;
 
-    loadingTask.promise
-      .then((documentProxy) => {
-        if (!active) {
-          void loadingTask.destroy();
-          return;
-        }
-        setPdfDocument(documentProxy);
-        setLoading(false);
+    void import("pdfjs-dist/legacy/build/pdf.mjs")
+      .then((pdfjsLib) => {
+        if (!active) return;
+        // The matching worker is copied from the pinned package during postinstall.
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+        const loadingTask = pdfjsLib.getDocument({
+          url: scene.pdfUrl,
+          isEvalSupported: false,
+        });
+        destroyLoadingTask = () => loadingTask.destroy();
+
+        return loadingTask.promise
+          .then((documentProxy) => {
+            if (!active) return;
+            setPdfDocument(documentProxy);
+            setLoading(false);
+          })
+          .catch(() => {
+            if (!active) return;
+            setLoading(false);
+            setLoadError(true);
+          });
       })
       .catch(() => {
         if (!active) return;
@@ -235,7 +243,7 @@ function PdfReader({
 
     return () => {
       active = false;
-      void loadingTask.destroy();
+      if (destroyLoadingTask) void destroyLoadingTask();
     };
   }, [scene.pdfUrl, retry]);
 
