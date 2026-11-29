@@ -13,16 +13,16 @@ type SceneData = {
 };
 
 const sceneIndex = [
-  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية" },
-  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول" },
-  { id: "scene-03", number: "03", label: "SCENE 03", title: "وصول عمر", pages: 10, kind: "المشهد الثالث" },
-  { id: "scene-04", number: "04", label: "SCENE 04", title: "صندوق الذكريات", pages: 6, kind: "المشهد الرابع" },
-  { id: "scene-05", number: "05", label: "SCENE 05", title: "الصراع الدرامي", pages: 20, kind: "المشهد الخامس" },
-  { id: "scene-06", number: "06", label: "SCENE 06", title: "الدخول للوثائقي", pages: 7, kind: "المشهد السادس" },
-  { id: "scene-07", number: "07", label: "SCENE 07", title: "صلاة الجمعة", pages: 4, kind: "المشهد السابع" },
-  { id: "scene-08", number: "08", label: "SCENE 08", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد الثامن" },
-  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية" },
-  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية" },
+  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية", pdfUrl: "https://drive.google.com/file/d/1k9A54mDVMhpdmgmHbFUv-OS4rORkMaLH/view?usp=drivesdk" },
+  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول", pdfUrl: "https://drive.google.com/file/d/1rz0G-1RUHIR9LkKz4yMfvX5234zauTLR/view?usp=drivesdk" },
+  { id: "scene-03", number: "02", label: "SCENE 02", title: "وصول عمر", pages: 10, kind: "المشهد الثاني", pdfUrl: "https://drive.google.com/file/d/1KNgZmK0oSp_FoYvApGk8tAfJYZU_iqAu/view?usp=drivesdk" },
+  { id: "scene-04", number: "03", label: "SCENE 03", title: "صندوق الذكريات", pages: 6, kind: "المشهد الثالث", pdfUrl: "https://drive.google.com/file/d/1R2WcZLjZFOgerEUJAIqz2U9IfSPKlREV/view?usp=drivesdk" },
+  { id: "scene-05", number: "04", label: "SCENE 04", title: "الصراع الدرامي", pages: 20, kind: "المشهد الرابع", pdfUrl: "https://drive.google.com/file/d/1ALx7qfcMHyGJmvVezQ2Wgnb5wladu41w/view?usp=drivesdk" },
+  { id: "scene-06", number: "05", label: "SCENE 05", title: "الدخول للوثائقي", pages: 7, kind: "المشهد الخامس", pdfUrl: "https://drive.google.com/file/d/1O_BjZXYbjXVXiXTt7gaav_YIA3i9UA9f/view?usp=drivesdk" },
+  { id: "scene-07", number: "06", label: "SCENE 06", title: "صلاة الجمعة", pages: 4, kind: "المشهد السادس", pdfUrl: "https://drive.google.com/file/d/1Y7pZ8OjMMd5xYwwQTzC-KGpKi1SZLiCN/view?usp=drivesdk" },
+  { id: "scene-08", number: "07", label: "SCENE 07", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد السابع", pdfUrl: "https://drive.google.com/file/d/1IrD6Fg9kheuEfxSi3w4EgR5O7MeLNrRO/view?usp=drivesdk" },
+  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", pdfUrl: "https://drive.google.com/file/d/1ovY6La7i1G8hBES3mJQoD1Dlrr9hFcwb/view?usp=drivesdk" },
+  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية", pdfUrl: "https://drive.google.com/file/d/1GY9RqxdExNENj3zvELONO33m8KAwHtqT/view?usp=drivesdk" },
 ];
 
 function renderScriptLine(line: string, key: string): ReactNode {
@@ -127,7 +127,7 @@ export default function ScreenplaySection() {
       </div>
 
       <div className={styles.stats} aria-label="Screenplay contents">
-        <span>10 FILES</span><i aria-hidden="true" /><span>79 PAGES</span><i aria-hidden="true" /><span>FULL TEXT</span>
+        <span>10 SCENES</span><i aria-hidden="true" /><span>79 PAGES</span><i aria-hidden="true" /><span>ORIGINAL PDFS</span>
       </div>
 
       <div className={styles.sceneGrid}>
@@ -169,6 +169,15 @@ export default function ScreenplaySection() {
                       <div className={styles.readerToolbar}>
                         <span dir="rtl">النص الكامل · {activeScene.pageCount} صفحات</span>
                         <div className={styles.readerActions}>
+                          <a
+                            className={styles.downloadButton}
+                            href={scene.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={"تحميل PDF الأصلي: " + scene.title}
+                          >
+                            تحميل PDF الأصلي ↗
+                          </a>
                           <button type="button" className={styles.printButton} onClick={() => window.print()}>
                             طباعة / حفظ PDF
                           </button>
@@ -202,7 +211,7 @@ export default function ScreenplaySection() {
       </div>
 
       <p className={styles.footerNote} dir="rtl">
-        تُعرض الصفحات كنص منسق داخل الموقع بدل عارض PDF؛ ويمكن حفظ المشهد المفتوح كملف PDF من زر الطباعة.
+        النص الكامل محفوظ كما ورد في الملفات الأصلية، ويمكن فتح ملف PDF الأصلي لكل مشهد من زر التحميل.
       </p>
     </section>
   );
