@@ -50,6 +50,44 @@ const categoryRank: Record<SceneCategory, number> = {
   transition: 3,
 };
 
+function applySceneDisplayDefaults(items: SceneInfo[]) {
+  return items.map((scene) => {
+    if (
+      scene.id === "opening" &&
+      scene.number === "01" &&
+      scene.label === "OPENING SEQUENCE" &&
+      scene.title === "الافتتاحية — الاستغماية" &&
+      scene.kind === "افتتاحية"
+    ) {
+      return { ...scene, label: "SCENE 01", title: "الهوك — لعبة الاستغماية", kind: "المشهد الأول" };
+    }
+    if (
+      scene.id === "scene-01" &&
+      scene.number === "02" &&
+      scene.label === "SCENE 02" &&
+      scene.title === "المشهد الثاني— الكوميدي بعد التتر"
+    ) {
+      return { ...scene, title: "المشهد الكوميدي", kind: "المشهد الثاني" };
+    }
+    if (
+      scene.id === "ending" &&
+      scene.number === "END" &&
+      scene.label === "THE END" &&
+      scene.title === "مشهد النهاية" &&
+      scene.kind === "النهاية"
+    ) {
+      return { ...scene, number: "09", label: "SCENE 09", title: "نهاية لعبة الاستغماية", kind: "المشهد التاسع" };
+    }
+    if (scene.id === "transition-01" && scene.number === "T1" && scene.label === "TRANSITION 01") {
+      return { ...scene, number: "10" };
+    }
+    if (scene.id === "transition-02" && scene.number === "T2" && scene.label === "TRANSITION 02") {
+      return { ...scene, number: "11" };
+    }
+    return scene;
+  });
+}
+
 function sortScenes(items: SceneInfo[]) {
   return [...items].sort((a, b) =>
     categoryRank[a.category] - categoryRank[b.category] || a.displayOrder - b.displayOrder,
@@ -366,7 +404,7 @@ export default function ScreenplaySection() {
           theme: row.theme as SceneTheme,
           displayOrder: row.display_order,
         })) as SceneInfo[];
-        setScenes(sortScenes(mapped));
+        setScenes(sortScenes(applySceneDisplayDefaults(mapped)));
       });
 
     return () => { active = false; };
