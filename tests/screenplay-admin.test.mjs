@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const reader = readFileSync(new URL("../app/screenplay-section.tsx", import.meta.url), "utf8");
+const manager = readFileSync(new URL("../app/screenplay-admin/page.tsx", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261129021828_supervisor_site_editor_and_screenplay_manager.sql", import.meta.url), "utf8");
+
+test("screenplay cards open an in-page PDF viewer with zoom controls", () => {
+  assert.match(reader, /className={styles\.pdfButton}/);
+  assert.match(reader, /className={styles\.viewerBackdrop}/);
+  assert.match(reader, /setZoom/);
+  assert.match(reader, /ملاءمة الشاشة/);
+  assert.match(reader, /screenplay_scenes/);
+  assert.doesNotMatch(reader, /target="_blank"|download=|window\.open|طباعة \/ حفظ PDF|تحميل PDF الأصلي/);
+});
+
+test("scene ordering always places the ending before transition shots", () => {
+  assert.match(reader, /categoryRank/);
+  assert.match(manager, /categoryOrder: SceneCategory\[\] = \["opening", "scene", "ending", "transition"\]/);
+  assert.match(manager, /moveWithinCategory/);
+  assert.match(manager, /onPointerDown/);
+  assert.match(manager, /اللقطة الانتقالية الجديدة ستظهر تلقائيًا/);
+});
+
+test("supervisor can edit scene metadata, replace PDFs, and add new PDFs", () => {
+  assert.match(manager, /app_role/);
+  assert.match(manager, /approval_status/);
+  assert.match(manager, /uploadPdf/);
+  assert.match(manager, /replacePdf/);
+  assert.match(manager, /countPdfPages/);
+  assert.match(manager, /screenplay-pdfs/);
+  assert.match(manager, /حفظ كل التعديلات والترتيب/);
+});
+
+test("screenplay tables and file bucket are explicitly protected by supervisor RLS", () => {
+  assert.match(migration, /alter table public\.screenplay_scenes enable row level security/);
+  assert.match(migration, /alter table public\.site_text_overrides enable row level security/);
+  assert.match(migration, /grant select on table public\.screenplay_scenes to anon, authenticated/);
+  assert.match(migration, /grant select on table public\.site_text_overrides to anon, authenticated/);
+  assert.match(migration, /public\.is_supervisor\(\)/);
+  assert.match(migration, /Supervisors upload screenplay PDF files/);
+});

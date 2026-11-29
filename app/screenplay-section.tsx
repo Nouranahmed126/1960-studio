@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import { getPublicSupabase } from "../lib/supabase-browser";
 import styles from "./screenplay-section.module.css";
 
 type PdfRenderTask = ReturnType<PDFPageProxy["render"]>;
+type SceneCategory = "opening" | "scene" | "ending" | "transition";
+type SceneTheme = "lavender" | "ivory" | "purple" | "gold";
 
 type SceneInfo = {
   id: string;
@@ -14,31 +17,55 @@ type SceneInfo = {
   pages: number;
   kind: string;
   pdfUrl: string;
+  category: SceneCategory;
+  theme: SceneTheme;
+  displayOrder: number;
 };
 
-const sceneIndex: SceneInfo[] = [
-  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية", pdfUrl: "/screenplay-pdfs/00-opening-sequence.pdf" },
-  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول", pdfUrl: "/screenplay-pdfs/01-scene-01-comedy.pdf" },
-  { id: "scene-03", number: "03", label: "SCENE 03", title: "وصول عمر", pages: 10, kind: "المشهد الثالث", pdfUrl: "/screenplay-pdfs/03-omar-arrival.pdf" },
-  { id: "scene-04", number: "04", label: "SCENE 04", title: "صندوق الذكريات", pages: 6, kind: "المشهد الرابع", pdfUrl: "/screenplay-pdfs/04-memory-box.pdf" },
-  { id: "scene-05", number: "05", label: "SCENE 05", title: "الصراع الدرامي", pages: 20, kind: "المشهد الخامس", pdfUrl: "/screenplay-pdfs/05-dramatic-conflict.pdf" },
-  { id: "scene-06", number: "06", label: "SCENE 06", title: "الدخول للوثائقي", pages: 7, kind: "المشهد السادس", pdfUrl: "/screenplay-pdfs/06-documentary-entry.pdf" },
-  { id: "scene-07", number: "07", label: "SCENE 07", title: "صلاة الجمعة", pages: 4, kind: "المشهد السابع", pdfUrl: "/screenplay-pdfs/07-friday-prayer.pdf" },
-  { id: "scene-08", number: "08", label: "SCENE 08", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد الثامن", pdfUrl: "/screenplay-pdfs/08-friday-family-gathering.pdf" },
-  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", pdfUrl: "/screenplay-pdfs/T1-braid-transition.pdf" },
-  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf" },
+const fallbackScenes: SceneInfo[] = [
+  { id: "opening", number: "00", label: "OPENING SEQUENCE", title: "الافتتاحية — الاستغماية", pages: 9, kind: "افتتاحية", category: "opening", pdfUrl: "/screenplay-pdfs/00-opening-sequence.pdf", theme: "lavender", displayOrder: 0 },
+  { id: "scene-01", number: "01", label: "SCENE 01", title: "المشهد الأول بعد التتر — الكوميدي", pages: 9, kind: "المشهد الأول", category: "scene", pdfUrl: "/screenplay-pdfs/01-scene-01-comedy.pdf", theme: "lavender", displayOrder: 1 },
+  { id: "scene-03", number: "03", label: "SCENE 03", title: "وصول عمر", pages: 10, kind: "المشهد الثالث", category: "scene", pdfUrl: "/screenplay-pdfs/03-omar-arrival.pdf", theme: "lavender", displayOrder: 2 },
+  { id: "scene-04", number: "04", label: "SCENE 04", title: "صندوق الذكريات", pages: 6, kind: "المشهد الرابع", category: "scene", pdfUrl: "/screenplay-pdfs/04-memory-box.pdf", theme: "lavender", displayOrder: 3 },
+  { id: "scene-05", number: "05", label: "SCENE 05", title: "الصراع الدرامي", pages: 20, kind: "المشهد الخامس", category: "scene", pdfUrl: "/screenplay-pdfs/05-dramatic-conflict.pdf", theme: "lavender", displayOrder: 4 },
+  { id: "scene-06", number: "06", label: "SCENE 06", title: "الدخول للوثائقي", pages: 7, kind: "المشهد السادس", category: "scene", pdfUrl: "/screenplay-pdfs/06-documentary-entry.pdf", theme: "lavender", displayOrder: 5 },
+  { id: "scene-07", number: "07", label: "SCENE 07", title: "صلاة الجمعة", pages: 4, kind: "المشهد السابع", category: "scene", pdfUrl: "/screenplay-pdfs/07-friday-prayer.pdf", theme: "lavender", displayOrder: 6 },
+  { id: "scene-08", number: "08", label: "SCENE 08", title: "التجمع العائلي — لمة الجمعة", pages: 5, kind: "المشهد الثامن", category: "scene", pdfUrl: "/screenplay-pdfs/08-friday-family-gathering.pdf", theme: "lavender", displayOrder: 7 },
+  { id: "ending", number: "END", label: "THE END", title: "مشهد النهاية", pages: 6, kind: "النهاية", category: "ending", pdfUrl: "/screenplay-pdfs/END-final-scene.pdf", theme: "lavender", displayOrder: 8 },
+  { id: "transition-01", number: "T1", label: "TRANSITION 01", title: "الضفيرة", pages: 3, kind: "لقطة انتقالية", category: "transition", pdfUrl: "/screenplay-pdfs/T1-braid-transition.pdf", theme: "lavender", displayOrder: 9 },
 ];
 
-// PDF.js is imported inside the client effect so Next.js never evaluates browser rendering APIs during server prerendering.
+const themeStyles: Record<SceneTheme, { background: string; text: string; muted: string }> = {
+  lavender: { background: "#f1e9f7", text: "#432a52", muted: "#806c8b" },
+  ivory: { background: "#fff8e8", text: "#432a52", muted: "#806c65" },
+  purple: { background: "#604574", text: "#fffaf2", muted: "#eadcf1" },
+  gold: { background: "#f0e0b9", text: "#432a52", muted: "#806536" },
+};
 
+const categoryRank: Record<SceneCategory, number> = {
+  opening: 0,
+  scene: 1,
+  ending: 2,
+  transition: 3,
+};
+
+function sortScenes(items: SceneInfo[]) {
+  return [...items].sort((a, b) =>
+    categoryRank[a.category] - categoryRank[b.category] || a.displayOrder - b.displayOrder,
+  );
+}
+
+// PDF.js renders the original PDF pages directly; it does not extract or rebuild the text.
 function PdfCanvasPage({
   pdfDocument,
   pageNumber,
   pageCount,
+  zoom,
 }: {
   pdfDocument: PDFDocumentProxy;
   pageNumber: number;
   pageCount: number;
+  zoom: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,7 +89,7 @@ function PdfCanvasPage({
         try {
           renderTask.cancel();
         } catch {
-          // A completed render task does not need further cancellation.
+          // A completed render task does not need cancellation.
         }
         renderTask = null;
       }
@@ -81,8 +108,8 @@ function PdfCanvasPage({
 
         const baseViewport = page.getViewport({ scale: 1 });
         setPageRatio(baseViewport.width / baseViewport.height);
-
         const viewport = page.getViewport({ scale: cssWidth / baseViewport.width });
+
         const requestedScale = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
         const maxCanvasPixels = 12_000_000;
         const pixelBudgetScale = Math.sqrt(
@@ -164,10 +191,10 @@ function PdfCanvasPage({
       window.removeEventListener("resize", handleResize);
       clearCanvas();
     };
-  }, [pdfDocument, pageNumber]);
+  }, [pdfDocument, pageNumber, zoom]);
 
   return (
-    <article className={styles.pdfPage}>
+    <article className={styles.pdfPage} style={{ width: (zoom * 100) + "%" }}>
       <header className={styles.pageHeader}>
         <span>1960 · SCREENPLAY</span>
         <strong>
@@ -186,7 +213,7 @@ function PdfCanvasPage({
         />
         {pageError && (
           <div className={styles.pageRenderError} role="alert">
-            تعذر عرض هذه الصفحة. حاول إغلاق المشهد وفتحه مرة أخرى.
+            تعذر عرض هذه الصفحة. أغلقي الملف ثم افتحيه مرة أخرى.
           </div>
         )}
       </div>
@@ -205,6 +232,15 @@ function PdfReader({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
 
   useEffect(() => {
     let active = true;
@@ -217,7 +253,6 @@ function PdfReader({
     void import("pdfjs-dist/legacy/build/pdf.mjs")
       .then((pdfjsLib) => {
         if (!active) return;
-        // The matching worker is copied from the pinned package during postinstall.
         pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
         const loadingTask = pdfjsLib.getDocument({
           url: scene.pdfUrl,
@@ -250,61 +285,93 @@ function PdfReader({
   }, [scene.pdfUrl, retry]);
 
   return (
-    <div
-      className={styles.reader}
-      id={"screenplay-reader-" + scene.id}
-      role="region"
-      aria-label={"قراءة " + scene.title}
-    >
-      {loading && (
-        <div className={styles.loading} role="status">
-          جارٍ تجهيز صفحات المشهد…
-        </div>
-      )}
+    <div className={styles.viewerBackdrop} onClick={onClose} data-no-site-edit>
+      <section
+        className={styles.viewer}
+        role="dialog"
+        aria-modal="true"
+        aria-label={"ملف PDF: " + scene.title}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className={styles.viewerToolbar}>
+          <div className={styles.viewerTitle} dir="rtl">
+            <strong>{scene.title}</strong>
+            <small>{pdfDocument ? pdfDocument.numPages : scene.pages} صفحات · PDF</small>
+          </div>
+          <div className={styles.viewerControls}>
+            <button type="button" aria-label="تصغير" onClick={() => setZoom((value) => Math.max(0.6, Math.round((value - 0.1) * 10) / 10))}>−</button>
+            <span>{Math.round(zoom * 100)}%</span>
+            <button type="button" aria-label="تكبير" onClick={() => setZoom((value) => Math.min(2, Math.round((value + 0.1) * 10) / 10))}>+</button>
+            <button type="button" onClick={() => setZoom(1)}>ملاءمة الشاشة</button>
+            <button type="button" className={styles.viewerClose} onClick={onClose}>إغلاق القراءة</button>
+          </div>
+        </header>
 
-      {loadError && (
-        <div className={styles.error} role="alert">
-          تعذر فتح ملف السيناريو. تأكد من الاتصال ثم حاول مرة أخرى.
-          <button
-            type="button"
-            onClick={() => {
-              setLoadError(false);
-              setRetry((value) => value + 1);
-            }}
-          >
-            إعادة المحاولة
-          </button>
-        </div>
-      )}
-
-      {pdfDocument && (
-        <>
-          <div className={styles.readerToolbar}>
-            <span dir="rtl">قراءة المشهد · {pdfDocument.numPages} صفحات</span>
-            <button type="button" className={styles.closeButton} onClick={onClose}>
-              إغلاق القراءة
+        {loading && <div className={styles.loading} role="status">جارٍ فتح ملف PDF الأصلي…</div>}
+        {loadError && (
+          <div className={styles.error} role="alert">
+            تعذر فتح الملف. تأكدي من الاتصال ثم حاولي مرة أخرى.
+            <button type="button" onClick={() => { setLoadError(false); setRetry((value) => value + 1); }}>
+              إعادة المحاولة
             </button>
           </div>
+        )}
 
-          <div className={styles.pageStack}>
-            {Array.from({ length: pdfDocument.numPages }, (_, index) => (
-              <PdfCanvasPage
-                key={scene.id + "-pdf-page-" + index}
-                pdfDocument={pdfDocument}
-                pageNumber={index + 1}
-                pageCount={pdfDocument.numPages}
-              />
-            ))}
+        {pdfDocument && (
+          <div className={styles.viewerScroll}>
+            <div className={styles.pageStack} style={{ alignItems: zoom > 1 ? "flex-start" : "center" }}>
+              {Array.from({ length: pdfDocument.numPages }, (_, index) => (
+                <PdfCanvasPage
+                  key={scene.id + "-pdf-page-" + index}
+                  pdfDocument={pdfDocument}
+                  pageNumber={index + 1}
+                  pageCount={pdfDocument.numPages}
+                  zoom={zoom}
+                />
+              ))}
+            </div>
           </div>
-        </>
-      )}
+        )}
+      </section>
     </div>
   );
 }
 
 export default function ScreenplaySection() {
+  const [scenes, setScenes] = useState<SceneInfo[]>(fallbackScenes);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const activeScene = sceneIndex.find((scene) => scene.id === activeId) ?? null;
+  const activeScene = scenes.find((scene) => scene.id === activeId) ?? null;
+
+  useEffect(() => {
+    let active = true;
+    const db = getPublicSupabase();
+    if (!db) return;
+
+    void db
+      .from("screenplay_scenes")
+      .select("id,number,label,title,pages,kind,category,pdf_url,display_order,theme")
+      .order("display_order")
+      .then(({ data, error }) => {
+        if (!active || error || !data?.length) return;
+        const mapped = data.map((row) => ({
+          id: row.id,
+          number: row.number,
+          label: row.label,
+          title: row.title,
+          pages: row.pages,
+          kind: row.kind,
+          pdfUrl: row.pdf_url,
+          category: row.category as SceneCategory,
+          theme: row.theme as SceneTheme,
+          displayOrder: row.display_order,
+        })) as SceneInfo[];
+        setScenes(sortScenes(mapped));
+      });
+
+    return () => { active = false; };
+  }, []);
+
+  const pageCount = scenes.reduce((total, scene) => total + scene.pages, 0);
 
   return (
     <section className={styles.section} aria-labelledby="screenplay-heading" dir="ltr">
@@ -313,7 +380,7 @@ export default function ScreenplaySection() {
           <span className={styles.kicker}>THE STORY · SCENE BY SCENE</span>
           <h2 id="screenplay-heading" className={styles.heading}>1960 — THE COMPLETE SCREENPLAY</h2>
           <p className={styles.description} dir="rtl">
-            كل مشاهد الفيلم في مكان واحد؛ افتح أي مشهد لعرض صفحاته الأصلية بوضوح تام على الموبايل.
+            كل مشاهد الفيلم في مكان واحد؛ اضغطي على علامة PDF لفتح الصفحات الأصلية والتكبير داخل الموقع.
           </p>
         </div>
         <div className={styles.filmStamp} aria-hidden="true">
@@ -323,48 +390,46 @@ export default function ScreenplaySection() {
       </div>
 
       <div className={styles.stats} aria-label="Screenplay contents">
-        <span>10 SCENES</span><i aria-hidden="true" /><span>79 PAGES</span><i aria-hidden="true" /><span>DIRECT READING</span>
+        <span>{scenes.length} SCENES</span><i aria-hidden="true" /><span>{pageCount} PAGES</span><i aria-hidden="true" /><span>PDF VIEWER</span>
       </div>
 
       <div className={styles.sceneGrid}>
-        {sceneIndex.map((scene) => {
-          const isOpen = activeId === scene.id;
+        {scenes.map((scene) => {
+          const colors = themeStyles[scene.theme] ?? themeStyles.lavender;
+          const sceneStyle = {
+            "--scene-bg": colors.background,
+            "--scene-text": colors.text,
+            "--scene-muted": colors.muted,
+          } as CSSProperties;
+
           return (
-            <article
-              className={styles.sceneCard + (isOpen ? " " + styles.isOpen : "")}
-              key={scene.id}
-            >
-              <button
-                type="button"
-                className={styles.sceneToggle}
-                aria-expanded={isOpen}
-                aria-controls={"screenplay-reader-" + scene.id}
-                onClick={() => setActiveId(isOpen ? null : scene.id)}
-              >
+            <article className={styles.sceneCard} key={scene.id}>
+              <div className={styles.sceneToggle} style={sceneStyle}>
                 <span className={styles.sceneNumber}>{scene.number}</span>
                 <span className={styles.sceneCopy} dir="rtl">
                   <small>{scene.label}</small>
                   <strong>{scene.title}</strong>
                   <em>{scene.pages} صفحات · {scene.kind}</em>
                 </span>
-                <span className={styles.openIcon} aria-hidden="true">{isOpen ? "−" : "+"}</span>
-              </button>
-
-              {isOpen && (
-                <PdfReader
-                  key={scene.id}
-                  scene={scene}
-                  onClose={() => setActiveId(null)}
-                />
-              )}
+                <button
+                  type="button"
+                  className={styles.pdfButton}
+                  aria-label={"فتح ملف PDF: " + scene.title}
+                  onClick={() => setActiveId(scene.id)}
+                >
+                  <span className={styles.pdfFileIcon} aria-hidden="true"><span>PDF</span></span>
+                </button>
+              </div>
             </article>
           );
         })}
       </div>
 
       <p className={styles.footerNote} dir="rtl">
-        تُعرض صفحات ملفات PDF الأصلية مباشرة دون استخراج النصوص أو تحويلها إلى HTML.
+        تُعرض صفحات ملفات PDF الأصلية داخل الموقع مع أدوات التكبير فقط، دون أزرار تحميل أو طباعة.
       </p>
+
+      {activeScene && <PdfReader scene={activeScene} onClose={() => setActiveId(null)} />}
     </section>
   );
 }

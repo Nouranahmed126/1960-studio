@@ -5,6 +5,7 @@ import "./community/community.css";
 import SiteNavigation from "./site-navigation";
 import MeetingReminders from "./meeting-reminders";
 import PasswordChangeGuard from "./password-change-guard";
+import SiteContentEditor from "./site-content-editor";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://plateau-crew-hub.vercel.app"),
@@ -35,5 +36,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </div>
     </footer>
     <MeetingReminders/>
+    <SiteContentEditor/>
   </body></html>;
 }
