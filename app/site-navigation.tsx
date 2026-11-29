@@ -51,7 +51,7 @@ export default function SiteNavigation() {
       }
 
       if (active) setSignedIn(true);
-      const { data, error } = await db
+      const { data, error } = await db!
         .from("profiles")
         .select("app_role,approval_status")
         .eq("id", userId)
@@ -69,7 +69,7 @@ export default function SiteNavigation() {
     void getAuthUser().then(({ data: { user } }) => {
       void syncRole(user?.id ?? null);
     });
-    const auth = db.auth.onAuthStateChange((_event, session) => {
+    const auth = db!.auth.onAuthStateChange((_event, session) => {
       const userId = session?.user?.id ?? null;
       Promise.resolve().then(() => syncRole(userId));
     });
