@@ -1124,6 +1124,22 @@ body .sceneToggle .pdfButton:not(:disabled) .pdfFileIcon span {
 
 
 /* PDF pages follow their intrinsic proportions and scroll naturally on mobile. */
+.viewerBackdrop {
+  overflow: visible;
+}
+
+.viewer {
+  overflow: visible;
+}
+
+.viewerToolbar {
+  border-radius: 11px 11px 0 0;
+}
+
+.viewerScroll {
+  border-radius: 0 0 11px 11px;
+}
+
 .viewerScroll {
   flex: 1 1 0;
   height: auto;
