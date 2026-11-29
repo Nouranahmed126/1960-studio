@@ -7,18 +7,30 @@ const manager = readFileSync(new URL("../app/screenplay-admin/page.tsx", import.
 const css = readFileSync(new URL("../app/screenplay-section.module.css", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../supabase/migrations/20261129021828_supervisor_site_editor_and_screenplay_manager.sql", import.meta.url), "utf8");
 
-test("screenplay cards open an in-page PDF viewer with compact, unshadowed PDF controls", () => {
-  assert.match(reader, /className={styles\.pdfButton}/);
+test("screenplay cards open original PDFs in a full-screen, in-page viewer", () => {
+  assert.match(reader, /className={styles\\.sceneToggle}/);
+  assert.match(reader, /onClick=\\{\\(\\) => setActiveId\\(scene\\.id\\)\\}/);
   assert.match(reader, /data-no-site-edit/);
-  assert.match(reader, /className={styles\.viewerBackdrop}/);
+  assert.match(reader, /className={styles\\.viewerBackdrop}/);
+  assert.match(reader, /createPortal\\(/);
+  assert.match(reader, /data-pdf-scroll/);
+  assert.match(reader, /scrollHeight - frameHeight/);
   assert.match(reader, /setZoom/);
   assert.match(reader, /ملاءمة الشاشة/);
   assert.match(reader, /screenplay_scenes/);
-  assert.doesNotMatch(reader, /target="_blank"|download=|window\.open|طباعة \/ حفظ PDF|تحميل PDF الأصلي|footerNote|تُعرض صفحات ملفات PDF الأصلية داخل الموقع/);
+  assert.doesNotMatch(reader, /target="_blank"|download=|window\\.open|طباعة \\/ حفظ PDF|تحميل PDF الأصلي|footerNote|تُعرض صفحات ملفات PDF الأصلية داخل الموقع/);
   assert.match(css, /sceneFrameForward/);
   assert.match(css, /sceneFrameReverse/);
-  assert.match(css, /pdfButton:not\(:disabled\)/);
+  assert.match(css, /viewerScroll[\\s\\S]*?flex: 1 1 0/);
+  assert.match(css, /height: 100dvh/);
   assert.match(css, /box-shadow: none !important/);
+});
+
+test("tiny English guide labels sit above the cards without changing their clickable interiors", () => {
+  assert.match(reader, /const guideLabel = scene\\.category === "opening"[\\s\\S]*?"OPENING SCENE"[\\s\\S]*?"SCENE " \\+ String\\(index\\)\\.padStart\\(2, "0"\\)/);
+  assert.match(reader, /<div className=\\{styles\\.sceneItem\\} key=\\{scene\\.id\\}>[\\s\\S]*?<span className=\\{styles\\.sceneMicroLabel\\}[\\s\\S]*?<article className=\\{styles\\.sceneCard\\}>/);
+  assert.match(css, /\\.sceneMicroLabel[\\s\\S]*?text-align: right/);
+  assert.match(css, /\\.sceneItem[\\s\\S]*?gap: 4px/);
 });
 
 test("scene ordering always places the ending before transition shots", () => {
