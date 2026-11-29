@@ -37,9 +37,10 @@ test("PDF.js uses a locally served worker matching the pinned dependency", () =>
   assert.equal(packageJson.scripts.postinstall, "node scripts/copy-pdfjs-worker.mjs");
 });
 
-test("all ten original screenplay PDFs remain available", () => {
+test("all twelve screenplay PDFs remain available", () => {
   const paths = [...source.matchAll(/pdfUrl:\s*"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(paths.length, 10);
+  assert.equal(paths.length, 12);
+  assert.ok(paths.includes("/screenplay-pdfs/T3-small-piece.pdf"));
   for (const path of paths) {
     assert.ok(existsSync(new URL("../public" + path, import.meta.url)), path);
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { getPublicSupabase } from "../lib/supabase-browser";
 import styles from "./screenplay-section.module.css";
@@ -95,7 +96,7 @@ function sortScenes(items: SceneInfo[]) {
   );
 }
 
-// PDF.js renders the original PDF pages directly; it does not extract or rebuild the text.
+// PDF.js renders each original page directly, fitted to the available mobile viewport.
 function PdfCanvasPage({
   pdfDocument,
   pageNumber,
@@ -107,15 +108,98 @@ function PdfCanvasPage({
   pageCount: number;
   zoom: number;
 }) {
+  const articleRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [pageRatio, setPageRatio] = useState(210 / 297);
+  const [pageWidth, setPageWidth] = useState<number | null>(null);
   const [pageError, setPageError] = useState(false);
 
+  // Calculate the actual page width from both available dimensions, not width alone.
+  useEffect(() => {
+    const article = articleRef.current;
+    const container = containerRef.current;
+    const scroll = container?.closest("[data-pdf-scroll]") as HTMLElement | null;
+    if (!article || !container || !scroll) return;
+
+    let active = true;
+    let measureGeneration = 0;
+    const px = (value: string) => Number.parseFloat(value) || 0;
+
+    const measurePage = async () => {
+      const generation = ++measureGeneration;
+      try {
+        const page = await pdfDocument.getPage(pageNumber);
+        if (!active || generation !== measureGeneration) return;
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const scrollStyle = window.getComputedStyle(scroll);
+        const articleStyle = window.getComputedStyle(article);
+        const pageHeader = article.querySelector("header");
+        const headerStyle = pageHeader ? window.getComputedStyle(pageHeader) : null;
+        const pageStack = scroll.querySelector("[data-pdf-page-stack]") as HTMLElement | null;
+
+        const scrollWidth = Math.max(
+          1,
+          scroll.clientWidth - px(scrollStyle.paddingLeft) - px(scrollStyle.paddingRight),
+        );
+        const scrollHeight = Math.max(
+          1,
+          scroll.clientHeight - px(scrollStyle.paddingTop) - px(scrollStyle.paddingBottom),
+        );
+        const availableWidth = Math.min(scrollWidth, pageStack?.clientWidth || scrollWidth);
+
+        const frameWidth =
+          px(articleStyle.paddingLeft) +
+          px(articleStyle.paddingRight) +
+          px(articleStyle.borderLeftWidth) +
+          px(articleStyle.borderRightWidth);
+        const frameHeight =
+          px(articleStyle.paddingTop) +
+          px(articleStyle.paddingBottom) +
+          px(articleStyle.borderTopWidth) +
+          px(articleStyle.borderBottomWidth) +
+          (pageHeader?.offsetHeight || 0) +
+          px(headerStyle?.marginTop || "0") +
+          px(headerStyle?.marginBottom || "0");
+
+        const canvasWidth = Math.min(
+          Math.max(1, availableWidth - frameWidth),
+          Math.max(1, scrollHeight - frameHeight) * (baseViewport.width / baseViewport.height),
+        );
+        const nextWidth = Math.ceil(canvasWidth * zoom + frameWidth);
+
+        setPageRatio(baseViewport.width / baseViewport.height);
+        setPageWidth((current) =>
+          current !== null && Math.abs(current - nextWidth) < 1 ? current : nextWidth,
+        );
+      } catch {
+        if (active) setPageError(true);
+      }
+    };
+
+    void measurePage();
+    const resizeObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => { void measurePage(); })
+      : null;
+    resizeObserver?.observe(scroll);
+    window.addEventListener("resize", measurePage);
+    window.visualViewport?.addEventListener("resize", measurePage);
+
+    return () => {
+      active = false;
+      measureGeneration += 1;
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", measurePage);
+      window.visualViewport?.removeEventListener("resize", measurePage);
+    };
+  }, [pdfDocument, pageNumber, zoom]);
+
+  // Render at the measured CSS width while retaining a high-resolution canvas.
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!container || !canvas || pageWidth === null) return;
 
     let mounted = true;
     let isNearViewport = false;
@@ -147,9 +231,7 @@ function PdfCanvasPage({
         if (!mounted || !isNearViewport || generation !== renderGeneration) return;
 
         const baseViewport = page.getViewport({ scale: 1 });
-        setPageRatio(baseViewport.width / baseViewport.height);
         const viewport = page.getViewport({ scale: cssWidth / baseViewport.width });
-
         const requestedScale = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
         const maxCanvasPixels = 12_000_000;
         const pixelBudgetScale = Math.sqrt(
@@ -231,10 +313,14 @@ function PdfCanvasPage({
       window.removeEventListener("resize", handleResize);
       clearCanvas();
     };
-  }, [pdfDocument, pageNumber, zoom]);
+  }, [pdfDocument, pageNumber, pageWidth]);
 
   return (
-    <article className={styles.pdfPage} style={{ width: (zoom * 100) + "%" }}>
+    <article
+      ref={articleRef}
+      className={styles.pdfPage}
+      style={{ width: pageWidth === null ? "100%" : pageWidth + "px" }}
+    >
       <header className={styles.pageHeader}>
         <span>1960 · SCREENPLAY</span>
         <strong>
@@ -273,6 +359,23 @@ function PdfReader({
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const [portalReady, setPortalReady] = useState(false);
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!portalReady) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+    };
+  }, [portalReady]);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -324,7 +427,9 @@ function PdfReader({
     };
   }, [scene.pdfUrl, retry]);
 
-  return (
+  if (!portalReady) return null;
+
+  return createPortal(
     <div className={styles.viewerBackdrop} onClick={onClose} data-no-site-edit>
       <section
         className={styles.viewer}
@@ -358,8 +463,12 @@ function PdfReader({
         )}
 
         {pdfDocument && (
-          <div className={styles.viewerScroll}>
-            <div className={styles.pageStack} style={{ alignItems: zoom > 1 ? "flex-start" : "center" }}>
+          <div className={styles.viewerScroll} data-pdf-scroll>
+            <div
+              className={styles.pageStack}
+              data-pdf-page-stack
+              style={{ alignItems: zoom > 1 ? "flex-start" : "center" }}
+            >
               {Array.from({ length: pdfDocument.numPages }, (_, index) => (
                 <PdfCanvasPage
                   key={scene.id + "-pdf-page-" + index}
@@ -373,7 +482,8 @@ function PdfReader({
           </div>
         )}
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -434,31 +544,39 @@ export default function ScreenplaySection() {
       </div>
 
       <div className={styles.sceneGrid}>
-        {scenes.map((scene) => {
+        {scenes.map((scene, index) => {
           const colors = themeStyles[scene.theme] ?? themeStyles.lavender;
           const sceneStyle = {
             "--scene-bg": colors.background,
             "--scene-text": colors.text,
             "--scene-muted": colors.muted,
           } as CSSProperties;
+          const guideLabel = scene.category === "opening"
+            ? "OPENING SCENE"
+            : "SCENE " + String(index).padStart(2, "0");
 
           return (
-            <article className={styles.sceneCard} key={scene.id}>
-              <button
-                type="button"
-                className={styles.sceneToggle}
-                style={sceneStyle}
-                data-no-site-edit
-                aria-label={"فتح ملف PDF: " + scene.title}
-                onClick={() => setActiveId(scene.id)}
-              >
-                <span className={styles.sceneCopy} dir="rtl">
-                  <small>{scene.category === "transition" ? `${scene.number} · ${scene.label}` : scene.label}</small>
-                  <strong>{scene.title}</strong>
-                  <em>{scene.kind}</em>
-                </span>
-              </button>
-            </article>
+            <div className={styles.sceneItem} key={scene.id}>
+              <span className={styles.sceneMicroLabel} dir="ltr" aria-hidden="true">
+                {guideLabel}
+              </span>
+              <article className={styles.sceneCard}>
+                <button
+                  type="button"
+                  className={styles.sceneToggle}
+                  style={sceneStyle}
+                  data-no-site-edit
+                  aria-label={"فتح ملف PDF: " + scene.title}
+                  onClick={() => setActiveId(scene.id)}
+                >
+                  <span className={styles.sceneCopy} dir="rtl">
+                    <small>{scene.category === "transition" ? `${scene.number} · ${scene.label}` : scene.label}</small>
+                    <strong>{scene.title}</strong>
+                    <em>{scene.kind}</em>
+                  </span>
+                </button>
+              </article>
+            </div>
           );
         })}
       </div>
