@@ -16,7 +16,7 @@ const workerScript = readFileSync(
 );
 
 test("Screenplay reader renders original PDF pages with PDF.js", () => {
-  assert.match(source, /from "pdfjs-dist"/);
+  assert.match(source, /from "pdfjs-dist\/legacy\/build\/pdf\.mjs"/);
   assert.match(source, /pdfjsLib\.getDocument/);
   assert.match(source, /page\.render\(/);
   assert.match(source, /devicePixelRatio/);
@@ -31,7 +31,7 @@ test("Screenplay reader renders original PDF pages with PDF.js", () => {
 test("PDF.js uses a locally served worker matching the pinned dependency", () => {
   assert.equal(packageJson.dependencies["pdfjs-dist"], "5.4.624");
   assert.match(source, /GlobalWorkerOptions\.workerSrc = "\/vendor\/pdf\.worker\.min\.mjs"/);
-  assert.match(workerScript, /pdf\.worker\.min\.mjs/);
+  assert.match(workerScript, /legacy\/build\/pdf\.worker\.min\.mjs/);
   assert.equal(packageJson.scripts.postinstall, "node scripts/copy-pdfjs-worker.mjs");
 });
 
