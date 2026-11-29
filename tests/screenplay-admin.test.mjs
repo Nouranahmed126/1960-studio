@@ -14,7 +14,7 @@ test("screenplay cards open original PDFs in a full-screen, in-page viewer", () 
   assert.match(reader, /className={styles\.viewerBackdrop}/);
   assert.match(reader, /createPortal\(/);
   assert.match(reader, /data-pdf-scroll/);
-  assert.match(reader, /scrollHeight - frameHeight/);
+  assert.match(reader, /const canvasWidth = Math\.max\(1, availableWidth - frameWidth\)/);\n  assert.match(reader, /root: scroll/);\n  assert.doesNotMatch(reader, /scrollHeight - frameHeight/);
   assert.match(reader, /setZoom/);
   assert.match(reader, /ملاءمة الشاشة/);
   assert.match(reader, /screenplay_scenes/);
@@ -24,6 +24,18 @@ test("screenplay cards open original PDFs in a full-screen, in-page viewer", () 
   assert.match(css, /viewerScroll[\s\S]*?flex: 1 1 0/);
   assert.match(css, /height: 100dvh/);
   assert.match(css, /box-shadow: none !important/);
+});
+
+
+test("PDF pages keep their natural height and use vertical scrolling instead of height-based shrinking", () => {
+  assert.match(reader, /const canvasWidth = Math\.max\(1, availableWidth - frameWidth\)/);
+  assert.doesNotMatch(reader, /scrollHeight - frameHeight/);
+  assert.match(reader, /root: scroll/);
+  assert.match(reader, /aspectRatio: pageRatio/);
+  assert.match(css, /PDF pages follow their intrinsic proportions and scroll naturally[\\s\\S]*?\\.viewerScroll \\{[\\s\\S]*?height: auto;[\\s\\S]*?overflow-y: auto;/);
+  assert.match(css, /\\.pdfPage \\{[\\s\\S]*?height: auto;[\\s\\S]*?overflow: visible;/);
+  assert.match(css, /\\.pdfCanvasFrame \\{[\\s\\S]*?height: auto;[\\s\\S]*?overflow: visible;/);
+  assert.match(css, /\\.pdfCanvas \\{[\\s\\S]*?height: auto;/);
 });
 
 test("tiny English guide labels sit above the cards without changing their clickable interiors", () => {

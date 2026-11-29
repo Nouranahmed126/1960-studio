@@ -135,17 +135,11 @@ function PdfCanvasPage({
         const baseViewport = page.getViewport({ scale: 1 });
         const scrollStyle = window.getComputedStyle(scroll);
         const articleStyle = window.getComputedStyle(article);
-        const pageHeader = article.querySelector("header");
-        const headerStyle = pageHeader ? window.getComputedStyle(pageHeader) : null;
         const pageStack = scroll.querySelector("[data-pdf-page-stack]") as HTMLElement | null;
 
         const scrollWidth = Math.max(
           1,
           scroll.clientWidth - px(scrollStyle.paddingLeft) - px(scrollStyle.paddingRight),
-        );
-        const scrollHeight = Math.max(
-          1,
-          scroll.clientHeight - px(scrollStyle.paddingTop) - px(scrollStyle.paddingBottom),
         );
         const availableWidth = Math.min(scrollWidth, pageStack?.clientWidth || scrollWidth);
 
@@ -154,19 +148,9 @@ function PdfCanvasPage({
           px(articleStyle.paddingRight) +
           px(articleStyle.borderLeftWidth) +
           px(articleStyle.borderRightWidth);
-        const frameHeight =
-          px(articleStyle.paddingTop) +
-          px(articleStyle.paddingBottom) +
-          px(articleStyle.borderTopWidth) +
-          px(articleStyle.borderBottomWidth) +
-          (pageHeader?.offsetHeight || 0) +
-          px(headerStyle?.marginTop || "0") +
-          px(headerStyle?.marginBottom || "0");
 
-        const canvasWidth = Math.min(
-          Math.max(1, availableWidth - frameWidth),
-          Math.max(1, scrollHeight - frameHeight) * (baseViewport.width / baseViewport.height),
-        );
+        // Fit to the reader width only. Let the original PDF page height flow naturally.
+        const canvasWidth = Math.max(1, availableWidth - frameWidth);
         const nextWidth = Math.ceil(canvasWidth * zoom + frameWidth);
 
         setPageRatio(baseViewport.width / baseViewport.height);
@@ -276,6 +260,7 @@ function PdfCanvasPage({
       }
     };
 
+    const scroll = container.closest("[data-pdf-scroll]") as HTMLElement | null;
     let intersectionObserver: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined") {
       intersectionObserver = new IntersectionObserver(
@@ -290,7 +275,7 @@ function PdfCanvasPage({
             }
           }
         },
-        { rootMargin: "650px 0px" },
+        { root: scroll, rootMargin: "650px 0px" },
       );
       intersectionObserver.observe(container);
     } else {
