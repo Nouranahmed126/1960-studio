@@ -303,7 +303,7 @@ function PdfReader({
             <span>{Math.round(zoom * 100)}%</span>
             <button type="button" aria-label="تكبير" onClick={() => setZoom((value) => Math.min(2, Math.round((value + 0.1) * 10) / 10))}>+</button>
             <button type="button" onClick={() => setZoom(1)}>ملاءمة الشاشة</button>
-            <button type="button" className={styles.viewerClose} onClick={onClose}>إغلاق</button>
+            <button type="button" className={styles.viewerClose} onClick={onClose}>إغلاق القراءة</button>
           </div>
         </header>
 
