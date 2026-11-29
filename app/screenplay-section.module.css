@@ -791,3 +791,194 @@
 /* Keep the scene sequence as one uninterrupted vertical list on every screen. */
 .sceneGrid { grid-template-columns: minmax(0, 1fr); }
 .viewerBackdrop { z-index: 1400; }
+
+
+/* A sculpted double frame with two independently rotating lines. */
+@property --scene-frame-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --scene-frame-reverse {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes sceneFrameForward {
+  to { --scene-frame-angle: 360deg; }
+}
+@keyframes sceneFrameReverse {
+  to { --scene-frame-reverse: -360deg; }
+}
+
+.sceneCard {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  padding: 9px;
+  border: 1px solid #d8c8e2;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fffefa, #fbf7fd);
+  transform: perspective(1100px) rotateX(1deg) translateZ(0);
+  transform-style: preserve-3d;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 0 0 1px #ffffffb8,
+    0 4px 0 #e5d8ec,
+    0 8px 0 #b89cce,
+    0 14px 24px #49345624;
+  transition: transform .42s cubic-bezier(.2,.75,.2,1), box-shadow .42s ease;
+}
+
+.sceneCard::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  width: auto;
+  border: 2px solid transparent;
+  border-radius: 19px;
+  background:
+    linear-gradient(#fffefa, #fffefa) padding-box,
+    conic-gradient(
+      from var(--scene-frame-angle),
+      #58396f 0deg,
+      #8d70a1 55deg,
+      #d2b16c 105deg,
+      #fff1c6 150deg,
+      #58396f 205deg,
+      #a98bb8 260deg,
+      #d2b16c 315deg,
+      #58396f 360deg
+    ) border-box;
+  animation: sceneFrameForward 11s linear infinite;
+  pointer-events: none;
+}
+
+.sceneCard::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 2;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(transparent, transparent) padding-box,
+    conic-gradient(
+      from var(--scene-frame-reverse),
+      #d2b16c 0deg,
+      #fff1c6 60deg,
+      #674a7b 125deg,
+      #9a7ab0 185deg,
+      #d2b16c 245deg,
+      #674a7b 305deg,
+      #d2b16c 360deg
+    ) border-box;
+  animation: sceneFrameReverse 8s linear infinite;
+  pointer-events: none;
+}
+
+.sceneCard:hover {
+  transform: perspective(1100px) translateY(-5px) rotateX(0deg) translateZ(12px);
+  border-color: #c6a35d;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 0 0 1px #ffffffc9,
+    0 5px 0 #e5d8ec,
+    0 10px 0 #b89cce,
+    0 21px 32px #49345630;
+}
+
+.sceneToggle {
+  position: relative;
+  z-index: 1;
+  min-height: 84px !important;
+  border: 1px solid #d2b16c !important;
+  border-radius: 13px !important;
+  background: var(--scene-bg, #f1e9f7) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 0 #e5d9ed,
+    0 2px 5px #3922490c;
+  transform: translateZ(8px);
+}
+
+body .sceneToggle .pdfButton:not(:disabled) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: grid !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+body .sceneToggle .pdfButton:not(:disabled)::before,
+body .sceneToggle .pdfButton:not(:disabled)::after {
+  content: none !important;
+  display: none !important;
+}
+
+body .sceneToggle .pdfButton:not(:disabled) .pdfFileIcon {
+  width: 25px;
+  height: 31px;
+  padding-bottom: 4px;
+  border: 1px solid #a91e2d;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #e34b55, #b71f31);
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+body .sceneToggle .pdfButton:not(:disabled) .pdfFileIcon::before {
+  width: 8px;
+  height: 8px;
+}
+
+body .sceneToggle .pdfButton:not(:disabled) .pdfFileIcon span {
+  font-size: 6px;
+}
+
+@media (max-width: 650px) {
+  .sceneCard { padding: 8px; }
+  .sceneToggle {
+    min-height: 78px;
+    gap: 9px;
+    padding: 10px 10px;
+  }
+  body .sceneToggle .pdfButton:not(:disabled) {
+    flex-basis: 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  body .sceneToggle .pdfButton:not(:disabled) .pdfFileIcon {
+    width: 23px;
+    height: 29px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sceneCard:hover::before { animation-duration: 5s; }
+  .sceneCard:hover::after { animation-duration: 4s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneCard,
+  .sceneCard::before,
+  .sceneCard::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

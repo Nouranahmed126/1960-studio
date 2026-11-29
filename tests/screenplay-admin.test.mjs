@@ -4,15 +4,20 @@ import { readFileSync } from "node:fs";
 
 const reader = readFileSync(new URL("../app/screenplay-section.tsx", import.meta.url), "utf8");
 const manager = readFileSync(new URL("../app/screenplay-admin/page.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../app/screenplay-section.module.css", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../supabase/migrations/20261129021828_supervisor_site_editor_and_screenplay_manager.sql", import.meta.url), "utf8");
 
-test("screenplay cards open an in-page PDF viewer with zoom controls", () => {
+test("screenplay cards open an in-page PDF viewer with zoom controls and a compact icon", () => {
   assert.match(reader, /className={styles\.pdfButton}/);
   assert.match(reader, /className={styles\.viewerBackdrop}/);
   assert.match(reader, /setZoom/);
   assert.match(reader, /ملاءمة الشاشة/);
   assert.match(reader, /screenplay_scenes/);
-  assert.doesNotMatch(reader, /target="_blank"|download=|window\.open|طباعة \/ حفظ PDF|تحميل PDF الأصلي/);
+  assert.doesNotMatch(reader, /target="_blank"|download=|window\.open|طباعة \/ حفظ PDF|تحميل PDF الأصلي|footerNote|تُعرض صفحات ملفات PDF الأصلية داخل الموقع/);
+  assert.match(css, /sceneFrameForward/);
+  assert.match(css, /sceneFrameReverse/);
+  assert.match(css, /pdfButton:not\(:disabled\)/);
+  assert.match(css, /box-shadow: none !important/);
 });
 
 test("scene ordering always places the ending before transition shots", () => {

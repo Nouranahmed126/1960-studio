@@ -3426,3 +3426,73 @@ body .studio-museum .museum-polaroid:nth-child(4n){
   .radar-pdf-copy{flex:1 1 calc(100% - 62px)!important}
   .radar-pdf-open{flex:1 1 100%!important;width:100%!important;box-sizing:border-box!important;min-height:40px!important}
 }
+
+
+/* Supervisor-only edit control lives inside the existing quick navigation. */
+.site-bottom-scroll .site-bottom-edit {
+  scroll-snap-align: start;
+  min-width: 62px;
+  flex: 0 0 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 5px !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  color: #e4cad5 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .2s ease, color .2s ease;
+}
+.site-bottom-scroll .site-bottom-edit span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  transform: perspective(130px) rotateX(13deg) translateY(-2px);
+}
+.site-bottom-scroll .site-bottom-edit svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+.site-bottom-scroll .site-bottom-edit small {
+  color: inherit !important;
+  font-size: 9px;
+  line-height: 1.3;
+}
+.site-bottom-scroll .site-bottom-edit.is-active {
+  background: #78445d !important;
+  color: #fff !important;
+}
+.site-bottom-scroll .site-bottom-edit:hover,
+.site-bottom-scroll .site-bottom-edit:focus-visible {
+  transform: translateY(-3px);
+  outline: 1px solid #d2b16c;
+  outline-offset: 1px;
+}
+.site-menu-panel .site-menu-admin {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  border: 1px solid #d2b16c;
+  background: linear-gradient(110deg, #604574, #493456) !important;
+  color: #fff !important;
+}
+.site-menu-panel .site-menu-admin span {
+  color: #f1d99d;
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-bottom-scroll .site-bottom-edit { transition: none; transform: none; }
+}

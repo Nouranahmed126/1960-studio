@@ -425,10 +425,6 @@ export default function ScreenplaySection() {
         })}
       </div>
 
-      <p className={styles.footerNote} dir="rtl">
-        تُعرض صفحات ملفات PDF الأصلية داخل الموقع مع أدوات التكبير فقط، دون أزرار تحميل أو طباعة.
-      </p>
-
       {activeScene && <PdfReader scene={activeScene} onClose={() => setActiveId(null)} />}
     </section>
   );
