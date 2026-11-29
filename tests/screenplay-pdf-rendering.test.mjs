@@ -20,11 +20,13 @@ test("Screenplay reader renders original PDF pages with PDF.js", () => {
   assert.match(source, /pdfjsLib\.getDocument/);
   assert.match(source, /page\.render\(/);
   assert.match(source, /devicePixelRatio/);
+  assert.match(source, /requestedScale = Math\.min\(Math\.max\(window\.devicePixelRatio \|\| 1, 2\), 3\)/);
+  assert.match(source, /maxCanvasPixels = 12_000_000/);
   assert.match(source, /IntersectionObserver/);
-  assert.match(source, /rootMargin:\s*"1000px 0px"/);
-  assert.match(source, /تحميل PDF الأصلي/);
-  assert.match(source, /طباعة \/ حفظ PDF/);
+  assert.match(source, /rootMargin:\s*"650px 0px"/);
   assert.match(source, /إغلاق القراءة/);
+  assert.match(source, /PAGE \{String\(pageNumber\)\.padStart\(2, "0"\)\}/);
+  assert.doesNotMatch(source, /تحميل PDF الأصلي|طباعة \/ حفظ PDF|openOriginalForPrint|downloadButton|downloadRow|target="_blank"|window\.open/);
   assert.doesNotMatch(source, /screenplay-data|renderScriptLine|SceneData|getTextContent/);
 });
 
