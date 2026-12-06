@@ -304,3 +304,14 @@ body:has(.reference-hub) .reference-hub.reference-hub{
  .reference-hub .reference-card{aspect-ratio:1.45!important}
  .reference-hub .reference-copy small{font-size:8px!important}
 }
+
+/* Independent counter-running gold film belts */
+.reference-hub .reference-film{animation:none!important;background:none!important;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;isolation:isolate}
+.reference-hub .reference-film::before,.reference-hub .reference-film::after{
+ content:""!important;position:relative!important;inset:auto!important;display:block!important;width:100%;height:100%;transform:none!important;translate:none!important;
+ background:repeating-linear-gradient(90deg,#70421c 0 5px,transparent 5px 12px) top left/12px 2px repeat-x,repeating-linear-gradient(90deg,#70421c 0 5px,transparent 5px 12px) bottom left/12px 2px repeat-x,repeating-linear-gradient(90deg,#a16b2d 0 2px,#f8dfa0 2px 22px,#c18a42 22px 24px) center/24px 100% repeat-x!important;
+ animation:hub-double-film 1.6s linear infinite!important;will-change:background-position;
+}
+.reference-hub .reference-film::after{animation-direction:reverse!important}
+@keyframes hub-double-film{from{background-position:0 0,0 100%,0 50%}to{background-position:24px 0,24px 100%,24px 50%}}
+@media(prefers-reduced-motion:reduce){.reference-hub .reference-film::before,.reference-hub .reference-film::after{animation:none!important}}
